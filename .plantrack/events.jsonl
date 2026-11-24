@@ -3033,3 +3033,12 @@
 {"ts": "2026-11-24T22:30:16+00:00", "kind": "file_touched", "text": "sortie/install-playwright-mcp.log", "thread": "t23"}
 {"ts": "2026-11-24T22:30:28+00:00", "kind": "file_touched", "text": "deploiement/charge/installer.sh", "thread": "t23"}
 {"ts": "2026-11-24T22:30:34+00:00", "kind": "decision", "id": "d299", "text": "Mariella (tel, 24/11, plan approuve 'Retirer l'enveloppe') : outil navigateur @playwright/mcp@0.0.83 installe dans /opt/playwright-mcp (installer.sh complete) ; bcc doit lancer node /opt/playwright-mcp/node_modules/@playwright/mcp/cli.js au lieu de npx (server/tour.ts OUTILS_FIGES.playwright, sans --isolated, profil guichet d152 inchange) - changement transmis a la session bcc. Mesure avant : 5 enveloppes npm exec = 554 Mo (~110 Mo chacune).", "par": "agent"}
+{"ts": "2026-11-24T22:30:34+00:00", "kind": "commit", "sha": "4e54184", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-24T22:30:40+00:00", "kind": "file_touched", "text": "sortie/push-d299.log", "thread": "t23"}
+{"ts": "2026-11-24T22:30:57+00:00", "kind": "file_touched", "text": "sortie/carte-suite-enveloppe-1124.json", "thread": "t23"}
+{"ts": "2026-11-24T22:30:57+00:00", "kind": "file_touched", "text": "sortie/carte-suite-enveloppe-1124.log", "thread": "t23"}
+{"ts": "2026-11-24T22:32:29+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-tranquil-pizza.md", "thread": "t23"}
+{"ts": "2026-11-24T22:33:52+00:00", "kind": "file_touched", "text": "sortie/carte-suite-enveloppe-1124b.log", "thread": "t23"}
+{"ts": "2026-11-24T22:33:52+00:00", "kind": "file_touched", "text": "sortie/carte-suite-enveloppe-1124.json", "thread": "t23"}
+{"ts": "2026-11-24T22:38:22+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-dazzling-clarke.md", "thread": "t23"}
+{"ts": "2026-11-24T22:40:04+00:00", "kind": "answer", "id": "q36", "text": "Piste A par etapes (d266)", "canal": "tel 17/11, carte Automatiser la charge : Piste A, par etapes (Recommande)"}

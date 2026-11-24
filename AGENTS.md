@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [310 commits]
-  fichiers recemment ecrits : sortie/carte-suite-navigateurs-1124.log, sortie/carte-suite-navigateurs-1124.json, ../../../root/.claude/plans/contexte-reconstruit-par-le-lazy-iverson.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-fluffy-nebula.md, sortie/install-playwright-mcp.log, deploiement/charge/installer.sh
+FIL ACTIF — t23 : guides de test automatiques (d100) [311 commits]
+  fichiers recemment ecrits : sortie/push-d299.log, sortie/carte-suite-enveloppe-1124.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-tranquil-pizza.md, sortie/carte-suite-enveloppe-1124b.log, sortie/carte-suite-enveloppe-1124.json, ../../../root/.claude/plans/contexte-reconstruit-par-le-dazzling-clarke.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -344,8 +344,5 @@ Pieges connus :
   pg34 : Le serveur a 4 vCPU (nproc), pas 2 : l'alerte de saturation (seuil 3.00 'sur 2 …
   pg35 : MiamBoost : 'supabase start' redescend TOUTE la pile si supabase_studio_miamboo…
   pg36 : demander.ts refuse un objet JSON seul (log 'il faut au moins une question') : t…
-
-Questions en attente (reponds via !answer qN ...) :
-  q36 : Carte 17/11 'Automatiser la charge' : pistes du rapport Fable (A par etapes rec…
 ```
 <!-- plantrack:state-end -->
