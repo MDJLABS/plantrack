@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [311 commits]
-  fichiers recemment ecrits : sortie/push-d299.log, sortie/carte-suite-enveloppe-1124.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-tranquil-pizza.md, sortie/carte-suite-enveloppe-1124b.log, sortie/carte-suite-enveloppe-1124.json, ../../../root/.claude/plans/contexte-reconstruit-par-le-dazzling-clarke.md
+FIL ACTIF — t23 : guides de test automatiques (d100) [312 commits]
+  fichiers recemment ecrits : sortie/carte-suite-enveloppe-1124.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-tranquil-pizza.md, sortie/carte-suite-enveloppe-1124b.log, sortie/carte-suite-enveloppe-1124.json, ../../../root/.claude/plans/contexte-reconstruit-par-le-dazzling-clarke.md, sortie/carte-veille-1124.json
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -321,6 +321,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d297 : Mariella (tel 23/11 22h38, carte Brainstorming navigateurs mene par Fable 5.2) : 'Scripts au guichet (Recommande)' - kvm-lourd lit aussi le… (agent)
   d298 : d297 livre (24/11) : kvm-lourd c48ead5 installe dans /usr/local/bin - node/tsx/bun/deno/npx tsx <fichier JS> et node -e lus ; contenu chrom… (agent)
   d299 : Mariella (tel, 24/11, plan approuve 'Retirer l'enveloppe') : outil navigateur @playwright/mcp@0.0.83 installe dans /opt/playwright-mcp (ins… (agent)
+  d300 : Mariella (tel, 24/11 soir, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - q36 fermee (d266), veille sile… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
