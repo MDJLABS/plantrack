@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [312 commits]
-  fichiers recemment ecrits : sortie/carte-suite-enveloppe-1124.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-tranquil-pizza.md, sortie/carte-suite-enveloppe-1124b.log, sortie/carte-suite-enveloppe-1124.json, ../../../root/.claude/plans/contexte-reconstruit-par-le-dazzling-clarke.md, sortie/carte-veille-1124.json
+FIL ACTIF — t23 : guides de test automatiques (d100) [313 commits]
+  fichiers recemment ecrits : sortie/carte-suite-enveloppe-1124b.log, sortie/carte-suite-enveloppe-1124.json, ../../../root/.claude/plans/contexte-reconstruit-par-le-dazzling-clarke.md, sortie/carte-veille-1124.json, ../../../root/.claude/plans/contexte-reconstruit-par-le-robust-cookie.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-adaptive-clarke.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -322,6 +322,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d298 : d297 livre (24/11) : kvm-lourd c48ead5 installe dans /usr/local/bin - node/tsx/bun/deno/npx tsx <fichier JS> et node -e lus ; contenu chrom… (agent)
   d299 : Mariella (tel, 24/11, plan approuve 'Retirer l'enveloppe') : outil navigateur @playwright/mcp@0.0.83 installe dans /opt/playwright-mcp (ins… (agent)
   d300 : Mariella (tel, 24/11 soir, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - q36 fermee (d266), veille sile… (agent)
+  d301 : Mariella (tel, 25/11, plan approuve apres redemarrage du poste) : rien a faire, veille silencieuse (d23, d300) ; seul rouge du doctor = eba… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
