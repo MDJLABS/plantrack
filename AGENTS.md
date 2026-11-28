@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [314 commits]
-  fichiers recemment ecrits : sortie/carte-veille-1124.json, ../../../root/.claude/plans/contexte-reconstruit-par-le-robust-cookie.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-adaptive-clarke.md, sortie/carte-veille-1125.json, sortie/carte-veille-1125.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-bright-scott.md
+FIL ACTIF — t23 : guides de test automatiques (d100) [315 commits]
+  fichiers recemment ecrits : ../../../root/.claude/plans/contexte-reconstruit-par-le-robust-cookie.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-adaptive-clarke.md, sortie/carte-veille-1125.json, sortie/carte-veille-1125.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-bright-scott.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-immutable-alpaca.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -324,6 +324,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d300 : Mariella (tel, 24/11 soir, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - q36 fermee (d266), veille sile… (agent)
   d301 : Mariella (tel, 25/11, plan approuve apres redemarrage du poste) : rien a faire, veille silencieuse (d23, d300) ; seul rouge du doctor = eba… (agent)
   d302 : Mariella (tel, 28/11, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23, d300, d301) (agent)
+  d303 : Mariella (tel, 28/11 soir, plan approuve apres relance auto) : rien a faire, veille silencieuse (d23, d302) (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…

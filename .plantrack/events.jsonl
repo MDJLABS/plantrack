@@ -3054,3 +3054,6 @@
 {"ts": "2026-11-25T11:38:44+00:00", "kind": "file_touched", "text": "sortie/carte-veille-1125.log", "thread": "t23"}
 {"ts": "2026-11-28T22:21:46+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-bright-scott.md", "thread": "t23"}
 {"ts": "2026-11-28T22:24:07+00:00", "kind": "decision", "id": "d302", "text": "Mariella (tel, 28/11, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23, d300, d301)", "par": "agent"}
+{"ts": "2026-11-28T22:24:08+00:00", "kind": "commit", "sha": "e42aafb", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-28T22:35:51+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-immutable-alpaca.md", "thread": "t23"}
+{"ts": "2026-11-28T23:00:52+00:00", "kind": "decision", "id": "d303", "text": "Mariella (tel, 28/11 soir, plan approuve apres relance auto) : rien a faire, veille silencieuse (d23, d302)", "par": "agent"}
