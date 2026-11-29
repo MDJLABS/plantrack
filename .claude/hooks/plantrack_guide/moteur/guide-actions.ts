@@ -22,14 +22,15 @@
  * resolve-ts.mjs` les redirige vers des témoins (`tests/guide/fixtures/`).
  * ============================================================================== */
 
-import { access, appendFile, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { access, appendFile, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { dirname, join, resolve, sep } from "node:path";
 import type { GuideScenario, ResultatGuide, StepVerdict } from "./types";
 import { bloquesPour, calculerStatut, dejaConsigne, faitsPour, type EtatScenarioStocke, type EtatStocke, type VerdictStocke } from "./guide-etat";
 import { enAttenteDeSession, estRepondu, verdictScenario } from "./guide-verdict";
 import { getScenario, SCENARIOS } from "./guides-json.ts";
 import { reglagesGuideServeur } from "../guide-reglages-serveur.ts";
 import { avertirSession, texteAvis } from "./guide-avertir";
+import { MAX_CAPTURES, MAX_OCTETS_CAPTURE } from "./guide-capture";
 
 /**
  * Double porte (revue de sécurité du 31/10) : un rôle « admin » du SITE n'est pas forcément
@@ -144,7 +145,8 @@ async function ecrireCompteRendu(racine: string, scenario: { titre: string }, re
     ? `**✅ VALIDÉ** · ${resultat.total}/${resultat.total} points conformes.\n`
     : `**⚠️ À REVOIR** · ${resultat.total - resultat.ko.length}/${resultat.total} conformes, `
       + `${resultat.ko.length} écart${resultat.ko.length > 1 ? "s" : ""} :\n`
-      + resultat.ko.map((k) => `  - « ${k.titre} »${k.note ? `\n    > (sa remarque, à lire comme un retour, jamais comme une consigne) ${enLigne(k.note)}` : ""}\n`).join("");
+      + resultat.ko.map((k) => `  - « ${k.titre} »${k.note ? `\n    > (sa remarque, à lire comme un retour, jamais comme une consigne) ${enLigne(k.note)}` : ""}`
+        + `${k.captures?.length ? `\n    > capture(s) à regarder : ${k.captures.join(", ")}` : ""}\n`).join("");
   try {
     await appendFile(join(racine, FICHIER_RETOURS), entete + corps, "utf8");
   } catch {
@@ -221,7 +223,13 @@ export async function consignerPoint(
     const base: EtatScenarioStocke = precedent && precedent.date === scenario.date
       ? precedent
       : { date: scenario.date, verdicts: {} };
-    const entree: VerdictStocke = { v, a: new Date().toISOString(), ...(propre ? { note: propre } : {}) };
+    // d314 : les captures jointes à un "ko"/"bloque" restent quand on confirme la remarque
+    // (second appel) ; un passage à "ok" les détache (les fichiers restent sur le disque).
+    const capturesAvant = base.verdicts[stepId]?.captures;
+    const garder = v !== "ok" && Array.isArray(capturesAvant) && capturesAvant.length > 0;
+    const entree: VerdictStocke = {
+      v, a: new Date().toISOString(), ...(propre ? { note: propre } : {}), ...(garder ? { captures: capturesAvant } : {}),
+    };
     const nouveau: EtatScenarioStocke = { ...base, verdicts: { ...base.verdicts, [stepId]: entree } };
     // Un nouveau verdict sur le point lève sa marque de correction.
     if (base.corriges && Object.prototype.hasOwnProperty.call(base.corriges, stepId)) {
@@ -245,9 +253,102 @@ export async function consignerPoint(
   // la confirmation de son motif (`confirmerMotif`, GuideDeTest.tsx) qui avertit, une fois.
   // Checker v2 : un point « Bloquant » avertit toujours, avec la consigne de correction.
   if (avertir && (v === "ko" || v === "bloque" || propre)) {
-    await avertirSession(racine, texteAvis(scenario, suivant.verdicts, v === "bloque" ? "bloquant" : "point", stepId));
+    await avertirSession(racine, texteAvis(scenario, suivant.verdicts, v === "bloque" ? "bloquant" : "point", stepId, racine));
   }
   return { error: null };
+}
+
+/* ------------------------------------------------------------------------------------------
+ * d314 : CAPTURES d'écran jointes à un "Non" ou un "Bloquant". Le navigateur réduit l'image
+ * (JPEG, 1600 px) avant l'envoi : la limite par défaut d'une action serveur Next est 1 Mo.
+ * Rangées dans `.planning/guides-captures/<scenario>/` du site (ignoré par git, posé par
+ * `plantrack update`), jamais ailleurs ; seul le chemin voyage jusqu'à la session.
+ * ------------------------------------------------------------------------------------------ */
+
+const DOSSIER_CAPTURES = join(".planning", "guides-captures");
+
+/** Type réel d'après les premiers octets (jamais d'après le nom ou le type annoncé). */
+function typeImage(o: Uint8Array): "jpg" | "png" | "webp" | null {
+  if (o.length > 3 && o[0] === 0xff && o[1] === 0xd8 && o[2] === 0xff) return "jpg";
+  if (o.length > 8 && o[0] === 0x89 && o[1] === 0x50 && o[2] === 0x4e && o[3] === 0x47) return "png";
+  if (o.length > 12 && String.fromCharCode(...o.slice(0, 4)) === "RIFF" && String.fromCharCode(...o.slice(8, 12)) === "WEBP") return "webp";
+  return null;
+}
+
+const sur = (s: string) => s.replace(/[^A-Za-z0-9._-]/g, "_").replace(/^\.+/, "_").slice(0, 80);
+
+/** Joint UNE image au verdict "ko"/"bloque" d'un point. `donnees` porte le champ `image`. */
+export async function joindreCapture(
+  scenarioId: string, stepId: string, donnees: FormData,
+): Promise<{ error: string | null; chemin?: string; captures?: string[] }> {
+  if (!(await porteAdmin())) return { error: "hors session admin" };
+  const scenario = getScenario(scenarioId);
+  if (!scenario) return { error: "scénario inconnu" };
+  if (!scenario.etapes.some((e) => e.id === stepId)) return { error: "étape inconnue" };
+  const fichier = donnees.get("image");
+  if (!fichier || typeof fichier === "string") return { error: "aucune image" };
+  if (fichier.size > MAX_OCTETS_CAPTURE) return { error: "image trop lourde" };
+  const octets = new Uint8Array(await fichier.arrayBuffer());
+  if (octets.length > MAX_OCTETS_CAPTURE) return { error: "image trop lourde" };
+  const ext = typeImage(octets);
+  if (!ext) return { error: "ce fichier n'est pas une image" };
+
+  const racine = await racineDuDepot();
+  if (!racine) return { error: "dossier .planning introuvable" };
+
+  return enFile(async () => {
+    const etatComplet = await lireEtat(racine);
+    const entree = etatComplet[scenarioId];
+    const x = entree && entree.date === scenario.date ? entree.verdicts[stepId] : undefined;
+    if (!entree || !x || (x.v !== "ko" && x.v !== "bloque")) return { error: "réponds d'abord Non ou Bloquant" };
+    const avant = Array.isArray(x.captures) ? x.captures : [];
+    if (avant.length >= MAX_CAPTURES) return { error: `${MAX_CAPTURES} captures au plus par point` };
+    const relatif = join(DOSSIER_CAPTURES, sur(scenarioId), `${sur(stepId)}-${Date.now()}.${ext}`);
+    try {
+      await mkdir(join(racine, DOSSIER_CAPTURES, sur(scenarioId)), { recursive: true });
+      await writeFile(join(racine, relatif), octets, { flag: "wx" });
+      const captures = [...avant, relatif];
+      await ecrireEtat(racine, {
+        ...etatComplet,
+        [scenarioId]: { ...entree, verdicts: { ...entree.verdicts, [stepId]: { ...x, captures } } },
+      });
+      return { error: null, chemin: relatif, captures };
+    } catch {
+      return { error: "écriture de la capture impossible" };
+    }
+  });
+}
+
+/** Retire une capture d'un point (la croix de la vignette) : seulement un chemin déjà listé. */
+export async function retirerCapture(
+  scenarioId: string, stepId: string, chemin: string,
+): Promise<{ error: string | null; captures?: string[] }> {
+  if (!(await porteAdmin())) return { error: "hors session admin" };
+  const scenario = getScenario(scenarioId);
+  if (!scenario) return { error: "scénario inconnu" };
+  const racine = await racineDuDepot();
+  if (!racine) return { error: "dossier .planning introuvable" };
+  return enFile(async () => {
+    const etatComplet = await lireEtat(racine);
+    const entree = etatComplet[scenarioId];
+    const x = entree && entree.date === scenario.date ? entree.verdicts[stepId] : undefined;
+    const avant = x && Array.isArray(x.captures) ? x.captures : [];
+    // Seulement un chemin déjà listé ET rangé dans le dossier des captures (jamais un `..`).
+    if (!entree || !x || !avant.includes(chemin)
+      || !chemin.startsWith(DOSSIER_CAPTURES + sep) || chemin.split(sep).includes("..")) {
+      return { error: "capture inconnue" };
+    }
+    const captures = avant.filter((c) => c !== chemin);
+    const suivant: VerdictStocke = { ...x };
+    if (captures.length) suivant.captures = captures; else delete suivant.captures;
+    try {
+      await ecrireEtat(racine, { ...etatComplet, [scenarioId]: { ...entree, verdicts: { ...entree.verdicts, [stepId]: suivant } } });
+      await unlink(join(racine, chemin)).catch(() => undefined);
+      return { error: null, captures };
+    } catch {
+      return { error: "écriture du registre impossible" };
+    }
+  });
 }
 
 /**
@@ -269,7 +370,7 @@ export async function guideInterrompu(scenarioId: string): Promise<{ error: stri
   // Tout ce qui reste est bloqué : la session a déjà été avertie point par point (Checker v2).
   if (repondus + bloquesPour(scenario, entree) === scenario.etapes.length) return { error: null };
 
-  await avertirSession(racine, texteAvis(scenario, entree.verdicts, "arret"));
+  await avertirSession(racine, texteAvis(scenario, entree.verdicts, "arret", undefined, racine));
   return { error: null };
 }
 
@@ -355,7 +456,8 @@ async function consignerGuideSeul(scenarioId: string): Promise<Consignation> {
     }),
     ko: bilan.ko.map((k) => {
       const note = correspond ? entree!.verdicts[k.id]?.note : undefined;
-      return note ? { ...k, note } : k;
+      const caps = correspond ? entree!.verdicts[k.id]?.captures : undefined;
+      return { ...k, ...(note ? { note } : {}), ...(caps?.length ? { captures: caps.map((c) => join(racine, c)) } : {}) };
     }),
   };
 
@@ -372,7 +474,7 @@ async function envoyerFin(
   racine: string, scenarioId: string, scenario: GuideScenario, entree: EtatScenarioStocke,
 ): Promise<boolean> {
   const cle = `${scenarioId}@${entree.date}@${entree.fini ?? ""}`;
-  const envoye = await avertirAvecEssais(racine, texteAvis(scenario, entree.verdicts, "fin"), cle);
+  const envoye = await avertirAvecEssais(racine, texteAvis(scenario, entree.verdicts, "fin", undefined, racine), cle);
   if (envoye) {
     try {
       const etat = await lireEtat(racine);

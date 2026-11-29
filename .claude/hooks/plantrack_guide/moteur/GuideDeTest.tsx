@@ -87,13 +87,16 @@ import { usePathname, useRouter } from "next/navigation";
 import { BORD_CARTE, placerCarte, resolveTarget, type PlaceCarte, type Rect } from "./guide-geometry";
 import {
   accederLocalStorage, avancer, chargerProgression, marquerJoue, noterMotif, oublierProgression,
-  oublierToutesLesProgressions, oublierJoue, reconcilierAvecServeur, reculer, sauverProgression,
-  verdict, vide,
+  oublierToutesLesProgressions, oublierJoue, reconcilierAvecServeur, reculer, resumeReprise, texteReprise,
+  sauverProgression, verdict, vide,
 } from "./guide-progress";
+import { MAX_CAPTURES, reduireCapture } from "./guide-capture";
 import { indexDePoint, SCENARIOS } from "./guides-json";
 import { verdictScenario } from "./guide-verdict";
 import { construireCompteRendu } from "./guide-compte-rendu";
-import { consignerGuide, consignerPoint, guideInterrompu, renvoyerGuide } from "./guide-actions";
+import {
+  consignerGuide, consignerPoint, guideInterrompu, joindreCapture, renvoyerGuide, retirerCapture,
+} from "./guide-actions";
 import { reglagesGuide } from "../guide-reglages";
 import { accederSessionStorage, adresseVue, retenirAdresseVue, surLaPage } from "./guide-visite";
 import { GuideCurseur } from "./GuideCurseur";
@@ -369,6 +372,15 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
   // Verdict auquel se rattache le champ de note ouvert : "ko" ou "bloque" (Checker v2).
   const [motifVerdict, setMotifVerdict] = useState<"ko" | "bloque">("ko");
   const [motifSaisie, setMotifSaisie] = useState("");
+  // d314 : captures jointes au "ko"/"bloque" en cours (aperçu local par object URL, chemin
+  // rendu par le serveur pour la croix). Vidées à l'ouverture et à la confirmation du motif.
+  const [captures, setCaptures] = useState<{ chemin: string; apercu: string }[]>([]);
+  const [captureEnvoi, setCaptureEnvoi] = useState(false);
+  const [captureMsg, setCaptureMsg] = useState<string | null>(null);
+  const fichierRef = useRef<HTMLInputElement | null>(null);
+  // d314 : « tu en es au point N sur M », calculé UNE fois à la reprise, masqué au premier verdict.
+  const [reprise, setReprise] = useState<ReturnType<typeof resumeReprise>>(null);
+  const repriseLueRef = useRef(false);
 
   // Consignation du scénario (`consignerGuide`) — une seule fois par passage à l'état
   // complet (cf. l'effet de bascule plus bas) : garde contre un double appel (changement de
@@ -394,14 +406,16 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
     // dernière visite (défaut du 05/08 : « j'ai pas les nouveaux points du guide »).
     const etapesIds = scenario.etapes.map((e) => e.id);
     const local = chargerProgression(scenario.id, accederLocalStorage(), etapesIds);
-    // Le serveur prime sur ce poste SEULEMENT s'il porte STRICTEMENT plus de verdicts (d138)
-    // — ex. un point jugé sur le téléphone de Mariella, jamais rouvert ici.
-    // Checker v2 : à CHAQUE lecture, un verdict local n'est écarté que si le serveur porte une
-    // marque de correction plus récente (`corriges`) ; sans marque le local est gardé, même non
-    // encore envoyé. Cf. `reconcilierAvecServeur`.
+    // d314 : fusion point par point avec le serveur, la réponse la plus récente gagne (téléphone
+    // ou ordinateur) ; une marque de correction (`corriges`) plus récente écarte le local.
+    // Cf. `reconcilierAvecServeur`.
     const p = reconcilierAvecServeur(local, verdictsServeur, etapesIds, corriges);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reprise lue dans localStorage/serveur après montage, cf. bandeau de tête
     setProg(p);
+    if (!repriseLueRef.current) {
+      repriseLueRef.current = true;
+      setReprise(resumeReprise(p, etapesIds));
+    }
     setCharge(true);
   }, [scenario.id, scenario.etapes, verdictsServeur, corriges]);
 
@@ -728,6 +742,8 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
     // seul message, avec sa remarque, plutôt que deux (d172).
     pointRef.current = consignerPoint(scenario.id, etape.id, val, undefined, val === "ok");
     vientDeNoterRef.current = true;
+    setReprise(null);
+    viderCaptures();
     if (val === "ko" || val === "bloque") {
       // "bloque" (Checker v2) : même champ de note facultatif ; l'avis immédiat à la session
       // part à la confirmation (`confirmerMotif`), une seule fois, avec la note.
@@ -757,7 +773,48 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
     vientDeNoterRef.current = true;
     setMotifActif(false);
     setMotifSaisie("");
+    viderCaptures();
     maj(prog.index < total - 1 ? avancer(p, total) : p);
+  };
+
+  /** d314 : oublie les aperçus locaux (les fichiers restent côté serveur, liés au verdict). */
+  function viderCaptures() {
+    setCaptures((c) => { c.forEach((x) => URL.revokeObjectURL(x.apercu)); return []; });
+    setCaptureMsg(null);
+  }
+
+  /** d314 : réduit l'image (navigateur), attend que le "ko" soit écrit, puis la joint au point.
+   *  « Valider » reste grisé pendant l'envoi : l'avis à la session part avec la capture. */
+  const ajouterCapture = async (fichier: Blob) => {
+    if (captureEnvoi) return;
+    if (captures.length >= MAX_CAPTURES) { setCaptureMsg(`${MAX_CAPTURES} captures au plus par point.`); return; }
+    const stepId = etape.id;
+    setCaptureEnvoi(true);
+    setCaptureMsg(null);
+    try {
+      const image = await reduireCapture(fichier);
+      if (!image) { setCaptureMsg("Cette image n'a pas pu être lue."); return; }
+      await pointRef.current.catch(() => {});
+      const fd = new FormData();
+      fd.append("image", image, "capture.jpg");
+      const r = await joindreCapture(scenario.id, stepId, fd);
+      if (r.error || !r.chemin) { setCaptureMsg(`Capture non jointe : ${r.error ?? "erreur"}.`); return; }
+      const chemin = r.chemin;
+      setCaptures((c) => [...c, { chemin, apercu: URL.createObjectURL(image) }]);
+    } catch {
+      setCaptureMsg("Capture non jointe : le site ne répond pas.");
+    } finally {
+      setCaptureEnvoi(false);
+    }
+  };
+
+  const enleverCapture = async (chemin: string) => {
+    const r = await retirerCapture(scenario.id, etape.id, chemin).catch(() => ({ error: "le site ne répond pas" }));
+    if (r.error) { setCaptureMsg(`Capture non retirée : ${r.error}.`); return; }
+    setCaptures((c) => c.filter((x) => {
+      if (x.chemin === chemin) URL.revokeObjectURL(x.apercu);
+      return x.chemin !== chemin;
+    }));
   };
 
   /** Juste avant que `GuideCurseur` ne joue le geste — cf. son bandeau de tête : marquer
@@ -918,6 +975,16 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
             )}
           </div>
         </header>
+
+        {reprise && !ecranBilan && (
+          // d314 : « je dois voir instantanément où j'en suis » (Mariella 29/11).
+          <p id="guide-reprise" role="status" style={{
+            margin: "0 0 10px", padding: "6px 8px", borderRadius: 6,
+            border: `1px solid ${C.bord}`, fontSize: 12, color: C.texte,
+          }}>
+            {texteReprise(reprise)}
+          </p>
+        )}
 
         {onChoisirAutre && (
           // « Il me faut un lien dans les guides pour revenir et choisir un autre guide »
@@ -1227,15 +1294,21 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
         {motifActif && !ecranBilan && (
           // Posé APRÈS le "ko" (cf. `noter`) — facultatif : Mariella peut valider sans rien
           // écrire, le verdict est déjà acquis, ce champ ne fait qu'ajouter un détail.
-          <div style={{ marginTop: 8, display: "flex", gap: 6 }}>
+          <div style={{ marginTop: 8 }}>
+          <div style={{ display: "flex", gap: 6 }}>
             <input
               id="guide-motif"
               type="text"
               value={motifSaisie}
               onChange={(e) => setMotifSaisie(e.target.value)}
+              onPaste={(e) => {
+                // d314 : une capture collée (Ctrl+V) est jointe, le texte collé reste du texte.
+                const img = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
+                if (img) { e.preventDefault(); void ajouterCapture(img); }
+              }}
               placeholder={motifVerdict === "bloque" ? "Ce qui bloque (facultatif)" : "Motif de l'écart (facultatif)"}
               style={{
-                flex: 1, padding: "6px 8px", borderRadius: 6,
+                flex: 1, minWidth: 0, padding: "6px 8px", borderRadius: 6,
                 border: `1px solid ${C.bord}`, background: "transparent", color: C.texte,
                 font: "400 12px/1.3 var(--font-sans, var(--sans, system-ui, sans-serif))",
               }}
@@ -1243,8 +1316,62 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
             <button
               id="guide-motif-confirmer"
               onClick={confirmerMotif}
-              style={{ ...btn, borderColor: C.ko, color: C.ko }}
+              disabled={captureEnvoi}
+              style={{ ...btn, borderColor: C.ko, color: C.ko, opacity: captureEnvoi ? .5 : 1 }}
             >Valider</button>
+          </div>
+          <input
+            ref={fichierRef}
+            id="guide-capture-fichier"
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void ajouterCapture(f);
+            }}
+          />
+          <div id="guide-captures" style={{ marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+            {captures.map((x, i) => (
+              <span key={x.chemin} style={{ position: "relative", display: "inline-flex" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (object URL) */}
+                <img src={x.apercu} alt={`Capture ${i + 1}`} style={{
+                  width: 44, height: 44, objectFit: "cover", borderRadius: 6, border: `1px solid ${C.bord}`,
+                }} />
+                <button
+                  onClick={() => void enleverCapture(x.chemin)}
+                  aria-label={`Retirer la capture ${i + 1}`}
+                  style={{
+                    position: "absolute", top: -8, right: -8, width: 24, height: 24, padding: 0,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    borderRadius: 12, border: `1px solid ${C.bord}`, background: C.fond, color: C.texte, cursor: "pointer",
+                  }}
+                >
+                  <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+                    <path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </span>
+            ))}
+            {captures.length < MAX_CAPTURES && (
+              <button
+                id="guide-capture-ajouter"
+                onClick={() => fichierRef.current?.click()}
+                disabled={captureEnvoi}
+                style={{ ...btn, minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6, color: C.doux, opacity: captureEnvoi ? .6 : 1 }}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h1.6l1-1.5h3.8l1 1.5h1.6A1.5 1.5 0 0 1 14 5.5v6A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                  <circle cx="8" cy="8.5" r="2.3" stroke="currentColor" strokeWidth="1.3" />
+                </svg>
+                {captureEnvoi ? "Envoi de la capture..." : captures.length ? "Ajouter une autre capture" : "Ajouter une capture"}
+              </button>
+            )}
+          </div>
+          {captureMsg && (
+            <p id="guide-capture-message" role="status" style={{ margin: "4px 0 0", fontSize: 11.5, color: C.ko }}>{captureMsg}</p>
+          )}
           </div>
         )}
 

@@ -3319,7 +3319,9 @@ def cmd_init(args):
     # transcripts : trop lourds ; injections et incidents : propres a la machine
     missing = [l for l in (".plantrack/transcripts/", ".plantrack/injections.json",
                            ".plantrack/incidents.log", ".plantrack/ronde.log",
-                           ".plantrack/battement", ".plantrack/souffle.log") if l not in content]
+                           ".plantrack/battement", ".plantrack/souffle.log",
+                           # d314 : captures jointes aux verdicts du Checker (images, pas dans git)
+                           ".planning/guides-captures/") if l not in content]
     if missing:
         with open(gi, "a", encoding="utf-8") as f:
             f.write(("\n" if content and not content.endswith("\n") else "")
@@ -3965,6 +3967,11 @@ def checker_etat():
         if rejouer:
             morceaux.append("a rejouer : " + ", ".join(rejouer))
         print(f"{gid} : " + " ; ".join(morceaux))
+        # d314 : captures jointes a un ko/bloquant, a regarder (Read) avant de corriger
+        for p in pts:
+            caps = (vd.get(p) or {}).get("captures")
+            if isinstance(caps, list) and caps:
+                print(f"  {p} : capture(s) " + ", ".join(os.path.join(ROOT, str(c)) for c in caps))
 
 
 def cmd_checker(args):

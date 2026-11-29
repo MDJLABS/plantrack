@@ -24,7 +24,14 @@ import { estRepondu } from "./guide-verdict";
 export type StatutGuide = "a_traiter" | "en_cours" | "ok" | "ko";
 
 /** Un verdict enregistré côté serveur pour UNE étape. */
-export type VerdictStocke = { v: StepVerdict; note?: string; a: string };
+export type VerdictStocke = {
+  v: StepVerdict;
+  note?: string;
+  a: string;
+  /** d314 : captures jointes à un "ko"/"bloque", chemins RELATIFS à la racine du site
+   *  (`.planning/guides-captures/<scenario>/<fichier>.jpg`), 3 au plus. */
+  captures?: string[];
+};
 
 /** État stocké d'UN scénario — clé = id de scénario dans `EtatStocke`. */
 export type EtatScenarioStocke = {

@@ -355,7 +355,7 @@ export function progressionDepuisServeur(
  * verdict local n'est écarté (avec son motif, son geste redevient à jouer) que si ce point a une
  * marque ET que le verdict local est plus ancien (ou sans horodatage). Sans marque, le local est
  * gardé : un verdict noté puis pas encore envoyé (page rechargée, envoi raté) n'est jamais perdu.
- * Un verdict posé APRÈS la marque est gardé. Ensuite la règle d138 (`serveurPrime`) s'applique.
+ * Un verdict posé APRÈS la marque est gardé. Ensuite la fusion point par point (d314, `fusionnerParPoint`).
  */
 export function reconcilierAvecServeur(
   local: GuideProgress,
@@ -384,11 +384,77 @@ export function reconcilierAvecServeur(
     p = { scenarioId: local.scenarioId, index: premier >= 0 ? premier : local.index, verdicts, motifs, joues, quand };
   }
 
-  if (verdictsServeur && serveurPrime(p, verdictsServeur, etapesIds)) {
-    // Les gestes déjà joués sur ce poste le restent (sinon un geste « aller » rejoué = boucle
-    // de redirection) ; seuls les ids encore au scénario sont gardés.
-    const joues = (p.joues ?? []).filter((id) => etapesIds.includes(id));
-    return progressionDepuisServeur(p.scenarioId, verdictsServeur, etapesIds, joues);
+  if (!verdictsServeur) return p;
+  return fusionnerParPoint(p, verdictsServeur, etapesIds);
+}
+
+/**
+ * d314 (remplace la règle d138 « le serveur prime s'il a strictement plus de verdicts ») :
+ * fusion POINT PAR POINT, la réponse la plus RÉCENTE gagne, qu'elle vienne de ce poste ou d'un
+ * autre appareil (téléphone). Un point jugé seulement d'un côté est pris de ce côté (un verdict
+ * local pas encore envoyé n'est jamais perdu). Un verdict local sans horodatage (progression
+ * d'avant ce champ) passe pour plus ancien que le serveur, qui en porte toujours un.
+ * L'index reprend au premier point sans réponse si le point pointé est déjà répondu.
+ * Les gestes déjà joués sur ce poste le restent (sinon un geste « aller » rejoué = boucle).
+ */
+export function fusionnerParPoint(
+  local: GuideProgress,
+  verdictsServeur: Record<string, VerdictStocke>,
+  etapesIds: readonly string[],
+): GuideProgress {
+  const verdicts = { ...local.verdicts };
+  const motifs = { ...(local.motifs ?? {}) };
+  const quand = { ...(local.quand ?? {}) };
+  let change = false;
+  for (const id of etapesIds) {
+    if (!Object.prototype.hasOwnProperty.call(verdictsServeur, id)) continue;
+    const s = verdictsServeur[id];
+    if (!s || (s.v !== "ok" && s.v !== "ko" && s.v !== "bloque")) continue;
+    const aLocal = Object.prototype.hasOwnProperty.call(local.verdicts, id);
+    const poseLocal = local.quand?.[id] ?? "";
+    if (aLocal && poseLocal >= (s.a ?? "")) continue;
+    if (aLocal && verdicts[id] === s.v && (motifs[id] ?? "") === (s.note ?? "")) continue;
+    verdicts[id] = s.v;
+    if (s.note) motifs[id] = s.note; else delete motifs[id];
+    if (s.a) quand[id] = s.a;
+    change = true;
   }
-  return p;
+  if (!change) return local;
+  // Des ids d'étapes retirées du scénario ne survivent pas à une fusion.
+  for (const id of Object.keys(verdicts)) if (!etapesIds.includes(id)) { delete verdicts[id]; delete motifs[id]; delete quand[id]; }
+  return {
+    ...local,
+    index: premierSansReponseOuIndex(etapesIds, verdicts, Math.min(local.index, Math.max(0, etapesIds.length - 1))),
+    verdicts, motifs, quand,
+    joues: (local.joues ?? []).filter((id) => etapesIds.includes(id)),
+  };
+}
+
+/** d314 : « tu en es où » à la réouverture d'un guide : nombre de points jugés (ok/ko), point
+ *  où l'on reprend (1-basé) et date du dernier verdict (ISO), ou `null` si rien n'est jugé. */
+export function resumeReprise(
+  p: GuideProgress, etapesIds: readonly string[],
+): { point: number; faits: number; total: number; dernier: string | null } | null {
+  const touches = etapesIds.filter((id) => Object.prototype.hasOwnProperty.call(p.verdicts, id));
+  if (touches.length === 0) return null;
+  const faits = etapesIds.filter((id) => estRepondu(p.verdicts[id])).length;
+  let dernier: string | null = null;
+  for (const id of touches) {
+    const q = p.quand?.[id];
+    if (q && (!dernier || q > dernier)) dernier = q;
+  }
+  return { point: Math.min(p.index, etapesIds.length - 1) + 1, faits, total: etapesIds.length, dernier };
+}
+
+/** d314 : phrase du bandeau de reprise, ex. « Tu en es au point 4 sur 9 - 3 faits, dernier le
+ *  29/11 à 19h05 ». Heure locale de l'appareil. */
+export function texteReprise(r: { point: number; faits: number; total: number; dernier: string | null }): string {
+  const faits = r.faits === 0 ? "aucun fait" : r.faits === 1 ? "1 fait" : `${r.faits} faits`;
+  let quand = "";
+  const d = r.dernier ? new Date(r.dernier) : null;
+  if (d && !Number.isNaN(d.getTime())) {
+    const z = (n: number) => String(n).padStart(2, "0");
+    quand = `, dernier le ${z(d.getDate())}/${z(d.getMonth() + 1)} à ${z(d.getHours())}h${z(d.getMinutes())}`;
+  }
+  return `Tu en es au point ${r.point} sur ${r.total} - ${faits}${quand}`;
 }

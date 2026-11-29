@@ -20,7 +20,7 @@
 
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import type { GuideScenario } from "./types";
 import type { VerdictStocke } from "./guide-etat";
 
@@ -41,7 +41,14 @@ export function texteAvis(
   verdicts: Record<string, VerdictStocke>,
   raison: RaisonAvis,
   stepId?: string,
+  racine?: string,
 ): string {
+  // d314 : chemins des captures jointes, absolus si la racine du site est connue (la session
+  // les regarde avec son outil de lecture d'image).
+  const caps = (x?: VerdictStocke) => {
+    const l = Array.isArray(x?.captures) ? x.captures.filter((c) => typeof c === "string") : [];
+    return l.length ? ` Sa capture d'écran, à regarder : ${l.map((c) => (racine && !isAbsolute(c) ? join(racine, c) : c)).join(", ")}.` : "";
+  };
   const total = scenario.etapes.length;
   const repondus = scenario.etapes.filter((e) => verdicts[e.id] && verdicts[e.id].v !== "bloque").length;
   let tete: string;
@@ -51,7 +58,8 @@ export function texteAvis(
     const x = verdicts[stepId];
     tete = `BLOQUANT : ${scenario.id} / ${stepId} (point ${n + 1}/${total} « ${e?.titre ?? stepId} » du guide « ${scenario.titre} »)`
       + (x?.note ? `. Sa remarque : « ${citer(x.note)} »` : "")
-      + `. Corrige, puis lance \`plantrack checker corrige ${scenario.id} ${stepId}\` : le point redevient à jouer et Mariella ne rejouera que lui.`;
+      + "." + caps(x)
+      + ` Corrige, puis lance \`plantrack checker corrige ${scenario.id} ${stepId}\` : le point redevient à jouer et Mariella ne rejouera que lui.`;
   } else if (raison === "point" && stepId) {
     const n = scenario.etapes.findIndex((e) => e.id === stepId);
     const e = scenario.etapes[n];
@@ -59,7 +67,8 @@ export function texteAvis(
     tete = `Guide « ${scenario.titre} », point ${n + 1}/${total} « ${e?.titre ?? stepId} » : `
       + (x?.v === "ko" ? "PAS OK" : "ok, avec une remarque")
       + (x?.note ? `. Sa remarque : « ${citer(x.note)} »` : "")
-      + ". Elle est peut-être bloquée sur ce point : agis maintenant.";
+      + "." + caps(x)
+      + " Elle est peut-être bloquée sur ce point : agis maintenant.";
   } else if (raison === "fin") {
     const ko = scenario.etapes.filter((e) => verdicts[e.id]?.v === "ko").length;
     tete = `Guide « ${scenario.titre} » terminé : ${repondus - ko} ok, ${ko} pas ok.`;
@@ -70,7 +79,8 @@ export function texteAvis(
     const x = verdicts[e.id];
     const etat = !x ? "pas encore vu" : x.v === "ok" ? "ok" : x.v === "bloque" ? "BLOQUANT" : "PAS OK";
     const note = x?.note && e.id !== stepId ? `, « ${citer(x.note)} »` : "";
-    return `${i + 1}. ${e.titre} : ${etat}${note}`;
+    const c = e.id !== stepId ? caps(x) : "";
+    return `${i + 1}. ${e.titre} : ${etat}${note}${c}`;
   });
   return `${tete}\n\nOù en est le parcours :\n${lignes.join("\n")}`;
 }
