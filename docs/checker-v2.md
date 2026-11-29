@@ -68,7 +68,12 @@ Fichier : `<base>/lib/guide/guides/<id>.json` (id = nom du fichier, `[a-z0-9-]+`
 ```
 
 Champs : `id` facultatif (sinon `p1`, `p2`…), `cible` (texte ou liste), raccourcis de geste `clic` / `saisir`+`valeur` / `aller`,
-ou `gestes` (liste, `aller` en dernier), `url` facultatif (page du point). `version` = `date` du scénario (défaut "1").
+ou `gestes` (liste, `aller` en dernier), `url` facultatif (page du point).
+Tous les gestes du moteur s'écrivent aussi en JSON : `{"touche": "Escape"}` (+ `cible` facultative dans `gestes` ;
+en raccourci sur le point, la `cible` du point reste ce qu'on éclaire), `{"survol": "#x"}`, `{"glisser": "#x", "vers": "#y"}`,
+`{"clic-dehors": true}` ou `{"clic-dehors": "#fond"}`, `{"retour": true}`, `fichier`, `compte`, ou la forme longue
+`{"type": …, "cible", "valeur", "url", "touche", "vers"}` ; `"siPresent": true` est gardé. Un geste non reconnu dans
+`gestes` est une erreur de `checker verifier` (avant le 30/11 il était ignoré sans prévenir : pg23 Prolearn). `version` = `date` du scénario (défaut "1").
 Le moteur convertit (`moteur/guides-json.ts`) vers `GuideScenario` et fusionne avec `SCENARIOS` de `../scenarios.ts`
 (les deux coexistent ; le site garde ses anciens scénarios). `getScenario` / `indexDePoint` fournis par le moteur sur la fusion.
 

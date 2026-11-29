@@ -31,29 +31,56 @@ function fichierDe(g: Objet): NonNullable<GuideGeste["fichier"]> {
   };
 }
 
-/** Un geste en forme courte (`{clic}`, `{saisir, valeur}`, `{aller}`) ou longue
- *  (`{type, cible, valeur, url}`). `null` si rien d'exploitable. */
-function convertirGeste(g: unknown): GuideGeste | null {
+const TYPES_GESTE: ReadonlySet<string> = new Set<GuideGeste["type"]>([
+  "clic", "saisie", "aller", "touche", "survol", "glisser", "clic-dehors", "retour", "fichier", "compte",
+]);
+
+/** Un geste en forme courte (`{clic}`, `{saisir, valeur}`, `{aller}`, `{touche}`, `{survol}`,
+ *  `{glisser, vers}`, `{"clic-dehors"}`, `{retour}`, `{fichier}`, `{compte}`) ou longue
+ *  (`{type, cible, valeur, url, touche, vers}`). `null` si rien d'exploitable.
+ *  `auPoint` : raccourci posé sur le point lui-même ; sa `cible` est alors celle du point
+ *  (ce qu'on éclaire), jamais l'endroit où presser une touche. */
+function convertirGeste(g: unknown, auPoint = false): GuideGeste | null {
   if (!estObjet(g)) return null;
+  const si = g.siPresent === true ? { siPresent: true } : {};
   const clic = texte(g.clic);
-  if (clic) return { type: "clic", cible: clic };
+  if (clic) return { type: "clic", cible: clic, ...si };
   const saisir = texte(g.saisir);
-  if (saisir) return { type: "saisie", cible: saisir, valeur: typeof g.valeur === "string" ? g.valeur : "" };
+  if (saisir) return { type: "saisie", cible: saisir, valeur: typeof g.valeur === "string" ? g.valeur : "", ...si };
   const aller = texte(g.aller);
   if (aller) return { type: "aller", url: aller };
   const fichierCible = texte(g.fichier);
-  if (fichierCible) return { type: "fichier", cible: fichierCible, fichier: fichierDe(g) };
+  if (fichierCible) return { type: "fichier", cible: fichierCible, fichier: fichierDe(g), ...si };
   const compte = texte(g.compte);
   if (compte && g.type === undefined) return { type: "compte", compte };
+  if (g.type === undefined) {
+    const touche = texte(g.touche);
+    if (touche) {
+      const dans = auPoint ? null : texte(g.cible);
+      return { type: "touche", touche, ...(dans ? { cible: dans } : {}), ...si };
+    }
+    const survol = texte(g.survol);
+    if (survol) return { type: "survol", cible: survol, ...si };
+    const glisser = texte(g.glisser);
+    if (glisser && texte(g.vers)) return { type: "glisser", cible: glisser, vers: g.vers as string, ...si };
+    const dehors = g["clic-dehors"];
+    if (dehors === true || texte(dehors)) {
+      return { type: "clic-dehors", ...(texte(dehors) ? { cible: dehors as string } : {}), ...si };
+    }
+    if (g.retour === true) return { type: "retour" };
+  }
   const type = g.type;
-  if (type === "clic" || type === "saisie" || type === "aller" || type === "fichier" || type === "compte") {
+  if (typeof type === "string" && TYPES_GESTE.has(type)) {
     return {
-      type,
+      type: type as GuideGeste["type"],
       ...(type === "fichier" ? { fichier: fichierDe(g) } : {}),
       ...(type === "compte" && compte ? { compte } : {}),
       ...(texte(g.cible) ? { cible: g.cible as string } : {}),
       ...(typeof g.valeur === "string" ? { valeur: g.valeur } : {}),
       ...(texte(g.url) ? { url: g.url as string } : {}),
+      ...(texte(g.touche) ? { touche: g.touche as string } : {}),
+      ...(texte(g.vers) ? { vers: g.vers as string } : {}),
+      ...si,
     };
   }
   return null;
@@ -73,10 +100,10 @@ function convertirPoint(p: unknown, i: number): GuideStep | null {
   let geste: GuideGeste | undefined;
   let gestes: GuideGeste[] | undefined;
   if (Array.isArray(p.gestes)) {
-    const liste = p.gestes.map(convertirGeste).filter((g): g is GuideGeste => g !== null);
+    const liste = p.gestes.map((g) => convertirGeste(g)).filter((g): g is GuideGeste => g !== null);
     if (liste.length) gestes = liste;
   } else {
-    geste = convertirGeste(p) ?? undefined;
+    geste = convertirGeste(p, true) ?? undefined;
   }
 
   return {

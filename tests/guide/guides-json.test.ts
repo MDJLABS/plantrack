@@ -139,3 +139,43 @@ step("gestes fichier et compte : formes courte et longue", () => {
   ]);
   assert.deepEqual(sc.etapes[1].gestes, [{ type: "compte", compte: "moi" }]);
 });
+
+step("gestes touche, survol, glisser, clic-dehors, retour : formes courte et longue (pg23 Prolearn)", () => {
+  const sc = convertirGuide("g", {
+    titre: "T", page: "/p",
+    points: [
+      { id: "a", titre: "a", faire: "f", attendu: "x", gestes: [
+        { clic: "#menu" },
+        { touche: "Escape" },
+        { touche: "Enter", cible: "#champ" },
+        { survol: "#ligne", siPresent: true },
+        { glisser: "#carte", vers: "#colonne" },
+        { "clic-dehors": true },
+        { "clic-dehors": "#fond" },
+        { type: "touche", touche: "Tab" },
+        { type: "glisser", cible: "#c", vers: "#d" },
+        { retour: true },
+      ] },
+      { id: "b", titre: "b", faire: "f", attendu: "x", cible: "#menu", touche: "Escape" },
+      { id: "c", titre: "c", faire: "f", attendu: "x", cible: "#menu", "clic-dehors": true },
+      { id: "d", titre: "d", faire: "f", attendu: "x", gestes: [{ glisser: "#sans-vers" }, { type: "inconnu" }] },
+    ],
+  });
+  assert.ok(sc);
+  assert.deepEqual(sc.etapes[0].gestes, [
+    { type: "clic", cible: "#menu" },
+    { type: "touche", touche: "Escape" },
+    { type: "touche", touche: "Enter", cible: "#champ" },
+    { type: "survol", cible: "#ligne", siPresent: true },
+    { type: "glisser", cible: "#carte", vers: "#colonne" },
+    { type: "clic-dehors" },
+    { type: "clic-dehors", cible: "#fond" },
+    { type: "touche", touche: "Tab" },
+    { type: "glisser", cible: "#c", vers: "#d" },
+    { type: "retour" },
+  ]);
+  // Raccourci au point : la cible du point est ce qu'on éclaire, pas l'endroit du geste.
+  assert.deepEqual(sc.etapes[1].geste, { type: "touche", touche: "Escape" });
+  assert.deepEqual(sc.etapes[2].geste, { type: "clic-dehors" });
+  assert.equal(sc.etapes[3].gestes, undefined);
+});

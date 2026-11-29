@@ -3665,6 +3665,9 @@ Deux gestes en plus (dans "gestes", ou en raccourci sur le point) :
   { "compte": "jean@exemple.fr" }     se met a la place d'un autre compte ("moi" = revenir au sien), puis recharge la page ;
       toujours le DERNIER geste du point. Le site doit fournir changerCompte(compte) dans lib/guide/guide-reglages.ts
       (reglagesGuide : fonction qui change de compte, rend false ou leve en cas d'echec) ; sans elle le geste echoue proprement.
+Autres gestes (meme ecriture) : { "touche": "Escape" } (presse une touche ; "cible" facultative dans "gestes"),
+  { "survol": "#ligne" }, { "glisser": "#carte", "vers": "#colonne" }, { "clic-dehors": true } (ou un selecteur),
+  { "retour": true } (bouton Precedent, en dernier). "siPresent": true = geste saute si sa cible n'apparait pas.
 Commandes : plantrack checker verifier [id] | corrige <scenario> <point> | etat | installer | aide"""
 
 
@@ -3768,10 +3771,11 @@ def checker_selecteurs(point):
     bruts = []
     cible = point.get("cible")
     bruts += cible if isinstance(cible, list) else [cible]
-    bruts += [point.get("clic"), point.get("saisir"), point.get("fichier")]
+    cles = ("clic", "saisir", "fichier", "survol", "glisser", "vers", "clic-dehors")
+    bruts += [point.get(k) for k in cles]
     for g in point.get("gestes") or []:
         if isinstance(g, dict):
-            bruts += [g.get("clic"), g.get("saisir"), g.get("fichier")]
+            bruts += [g.get(k) for k in cles + ("cible",)]
     out = []
     for b in bruts:
         if isinstance(b, str):
@@ -3794,6 +3798,9 @@ def checker_valider_geste(pid, g, erreurs):
             erreurs.append(f"point {pid} : geste « fichier » sans « contenu » ni « base64 »")
         if f.get("type") is not None and not plein(f.get("type")):
             erreurs.append(f"point {pid} : « type » du fichier doit etre un type MIME")
+    elif g.get("type") == "glisser" or (g.get("type") is None and g.get("glisser") is not None):
+        if not plein(g.get("vers")):
+            erreurs.append(f"point {pid} : geste « glisser » sans « vers »")
     elif g.get("type") == "compte" or (g.get("type") is None and "compte" in g):
         if not plein(g.get("compte")):
             erreurs.append(f"point {pid} : geste « compte » sans nom de compte (« moi » pour revenir au sien)")
@@ -3835,6 +3842,11 @@ def checker_valider(gid, chemin, ids_code):
         gs = [x for x in (gestes if isinstance(gestes, list) else []) if isinstance(x, dict)]
         for x in [p] + gs:
             checker_valider_geste(pid, x, erreurs)
+        connus = ("clic", "saisir", "aller", "fichier", "compte", "touche", "survol", "glisser", "clic-dehors", "retour")
+        types = ("clic", "saisie", "aller", "touche", "survol", "glisser", "clic-dehors", "retour", "fichier", "compte")
+        for i, x in enumerate(gs):
+            if x.get("type") not in types and not any(x.get(k) not in (None, "", False) for k in connus):
+                erreurs.append(f"point {pid} : geste {i + 1} non reconnu (le Checker l'ignorerait) : {json.dumps(x, ensure_ascii=False)}")
         for i, x in enumerate(gs):
             if (x.get("type") == "compte" or (x.get("type") is None and "compte" in x)) and i != len(gs) - 1:
                 erreurs.append(f"point {pid} : geste « compte » doit etre le dernier (la page se recharge)")
