@@ -14,12 +14,15 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [328 commits]
-  fichiers recemment ecrits : sortie/carte-suite-1129.json, sortie/carte-suite-1129.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-glimmering-meadow.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-validated-cray.md, tests/scenario.sh, pyproject.toml
+FIL ACTIF — t23 : guides de test automatiques (d100) [330 commits]
+  fichiers recemment ecrits : sortie/carte-suite-1129.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-glimmering-meadow.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-validated-cray.md, tests/scenario.sh, pyproject.toml, ../../../etc/kvm-lourd/types.conf
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
   t5 : travaux sur main — reprise : retour au travail courant apres la faille
+
+BUGS NON CORRIGES (personne ne s'en est occupe) :
+  b57 (open) [t23] Script de voix promovie (sortie/voix-comparaison-suite.sh, Qwen3-TTS/Chatterbox en direct) passe hors file : le type voix ne reconnaissait … (agent)
 
 BUGS EN ATTENTE DE TON VERDICT (corriges, ne pas les refaire) :
   b56 (to_verify) [t23] File kvm-lourd bloquee en rond : feu rouge cause par steal hebergeur/swap/navigateurs hors file, la file attend le vert et rien ne passe (2… (agent) [1 tentatives, derniere: Anti-famine (rien ne tourne + tete attend 10 min -> part ma…]
@@ -334,6 +337,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d307 : Mariella (tel 29/11, carte Coordination apres analyse Fable 5.2 + table ronde) : 'Reparer la file (Recommande)' - file kvm-lourd bloquee de… (agent)
   d308 : Mariella (tel 29/11, carte Suite apres v1.9.58) : 'Plafond selon la memoire (Recommande)' - quand la memoire est pleine, les sessions ou el… (agent)
   d309 : Mariella (tel 29/11, carte Suite apres v1.9.59) : 'Observer jusqu'a dimanche (Recommande)' - file reparee (b56) + plafond memoire (d308) en… (agent)
+  d310 : Mariella (tel 29/11 : 'verifie que ce qui est en attente ne reste pas bloque' + 'la position dans la file doit s'afficher dans bcc') : la f… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
