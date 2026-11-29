@@ -14,12 +14,15 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [320 commits]
-  fichiers recemment ecrits : .claude/hooks/pt.py, sortie/reunion-tests.log, pyproject.toml, sortie/carte-suite-1129.json, sortie/carte-suite-1129.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-glimmering-meadow.md
+FIL ACTIF — t23 : guides de test automatiques (d100) [327 commits]
+  fichiers recemment ecrits : sortie/carte-suite-1129.json, sortie/carte-suite-1129.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-glimmering-meadow.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-validated-cray.md, tests/scenario.sh, pyproject.toml
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
   t5 : travaux sur main — reprise : retour au travail courant apres la faille
+
+BUGS EN ATTENTE DE TON VERDICT (corriges, ne pas les refaire) :
+  b56 (to_verify) [t23] File kvm-lourd bloquee en rond : feu rouge cause par steal hebergeur/swap/navigateurs hors file, la file attend le vert et rien ne passe (2… (agent) [1 tentatives, derniere: Anti-famine (rien ne tourne + tete attend 10 min -> part ma…]
 
 DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d1 : Purge des transcripts : hook-precompact ne garde que les 5 derniers (MAX_ARCHIVES). Constate le 05/09 sur bcc — 1,7 Go pour 15 archives, ch… (agent)
@@ -328,6 +331,8 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d304 : Reunion de la semaine LIVREE v1.9.57 (29/11, GitHub seul d127, demande bcc d354) : plantrack reunion ouvrir | note versions|nouveautes|maj|… (agent)
   d305 : Mariella (tel, 29/11, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23, d302) ; re… (agent)
   d306 : Mariella (tel, 29/11, plan approuve apres depeche bcc) : rien a faire, veille silencieuse (d23, d305) (agent)
+  d307 : Mariella (tel 29/11, carte Coordination apres analyse Fable 5.2 + table ronde) : 'Reparer la file (Recommande)' - file kvm-lourd bloquee de… (agent)
+  d308 : Mariella (tel 29/11, carte Suite apres v1.9.58) : 'Plafond selon la memoire (Recommande)' - quand la memoire est pleine, les sessions ou el… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
