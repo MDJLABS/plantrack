@@ -3110,3 +3110,6 @@
 {"ts": "2026-11-29T18:19:49+00:00", "kind": "commit", "sha": "998979b", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-11-29T18:20:07+00:00", "kind": "file_touched", "text": "sortie/carte-suite-1129b.json", "thread": "t23"}
 {"ts": "2026-11-29T18:31:30+00:00", "kind": "decision", "id": "d311", "text": "29/11 soir : session promovie a arrete son essai de voix et l'a relance par la file (voix-locale, un essai a la fois, 50 min par moteur) ; la file est repartie (projob build en cours, plusieurs attentes deja passees). La carte 'Debloquer la file' est devenue sans objet.", "par": "agent"}
+{"ts": "2026-11-29T18:31:30+00:00", "kind": "commit", "sha": "7d397d7", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-29T18:50:31+00:00", "kind": "attempt", "id": "a84", "bug": "b57", "hypothesis": "Nouveau type voix-locale 3G dans /etc/kvm-lourd/types.conf (qwen3-tts, chatterbox, f5-tts, xtts, kokoro, /voix-outils/) : ces essais passent en file ; verifie par kvm-lourd classe (script, setsid nohup, appel direct ; grep reste leger). Promovie a relance son essai par la file, la file est repartie.", "session": "065b6327-1302-4129-bbdb-8b04d4c92c05", "actor": "claude-code"}
+{"ts": "2026-11-29T18:50:31+00:00", "kind": "bug_status", "id": "b57", "status": "to_verify"}

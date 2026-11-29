@@ -14,18 +14,16 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [331 commits]
+FIL ACTIF — t23 : guides de test automatiques (d100) [332 commits]
   fichiers recemment ecrits : ../../../root/.claude/plans/contexte-reconstruit-par-le-glimmering-meadow.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-validated-cray.md, tests/scenario.sh, pyproject.toml, ../../../etc/kvm-lourd/types.conf, sortie/carte-suite-1129b.json
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
   t5 : travaux sur main — reprise : retour au travail courant apres la faille
 
-BUGS NON CORRIGES (personne ne s'en est occupe) :
-  b57 (open) [t23] Script de voix promovie (sortie/voix-comparaison-suite.sh, Qwen3-TTS/Chatterbox en direct) passe hors file : le type voix ne reconnaissait … (agent)
-
 BUGS EN ATTENTE DE TON VERDICT (corriges, ne pas les refaire) :
   b56 (to_verify) [t23] File kvm-lourd bloquee en rond : feu rouge cause par steal hebergeur/swap/navigateurs hors file, la file attend le vert et rien ne passe (2… (agent) [1 tentatives, derniere: Anti-famine (rien ne tourne + tete attend 10 min -> part ma…]
+  b57 (to_verify) [t23] Script de voix promovie (sortie/voix-comparaison-suite.sh, Qwen3-TTS/Chatterbox en direct) passe hors file : le type voix ne reconnaissait … (agent) [1 tentatives, derniere: Nouveau type voix-locale 3G dans /etc/kvm-lourd/types.conf …]
 
 DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d1 : Purge des transcripts : hook-precompact ne garde que les 5 derniers (MAX_ARCHIVES). Constate le 05/09 sur bcc — 1,7 Go pour 15 archives, ch… (agent)
