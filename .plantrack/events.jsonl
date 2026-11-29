@@ -3100,3 +3100,5 @@
 {"ts": "2026-11-29T16:58:17+00:00", "kind": "commit", "sha": "6823485", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-11-29T16:58:18+00:00", "kind": "commit", "sha": "0e016a9", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-11-29T16:58:20+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
+{"ts": "2026-11-29T16:58:29+00:00", "kind": "commit", "sha": "6affd04", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-29T18:15:22+00:00", "kind": "decision", "id": "d309", "text": "Mariella (tel 29/11, carte Suite apres v1.9.59) : 'Observer jusqu'a dimanche (Recommande)' - file reparee (b56) + plafond memoire (d308) en service ; verdict au bilan de dimanche, veille silencieuse (d23)", "par": "agent"}

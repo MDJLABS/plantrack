@@ -14,7 +14,7 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [327 commits]
+FIL ACTIF — t23 : guides de test automatiques (d100) [328 commits]
   fichiers recemment ecrits : sortie/carte-suite-1129.json, sortie/carte-suite-1129.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-glimmering-meadow.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-validated-cray.md, tests/scenario.sh, pyproject.toml
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
@@ -333,6 +333,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d306 : Mariella (tel, 29/11, plan approuve apres depeche bcc) : rien a faire, veille silencieuse (d23, d305) (agent)
   d307 : Mariella (tel 29/11, carte Coordination apres analyse Fable 5.2 + table ronde) : 'Reparer la file (Recommande)' - file kvm-lourd bloquee de… (agent)
   d308 : Mariella (tel 29/11, carte Suite apres v1.9.58) : 'Plafond selon la memoire (Recommande)' - quand la memoire est pleine, les sessions ou el… (agent)
+  d309 : Mariella (tel 29/11, carte Suite apres v1.9.59) : 'Observer jusqu'a dimanche (Recommande)' - file reparee (b56) + plafond memoire (d308) en… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
