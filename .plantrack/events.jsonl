@@ -3057,3 +3057,21 @@
 {"ts": "2026-11-28T22:24:08+00:00", "kind": "commit", "sha": "e42aafb", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-11-28T22:35:51+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-immutable-alpaca.md", "thread": "t23"}
 {"ts": "2026-11-28T23:00:52+00:00", "kind": "decision", "id": "d303", "text": "Mariella (tel, 28/11 soir, plan approuve apres relance auto) : rien a faire, veille silencieuse (d23, d302)", "par": "agent"}
+{"ts": "2026-11-28T23:00:52+00:00", "kind": "commit", "sha": "54f8067", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-28T23:01:02+00:00", "kind": "file_touched", "text": "sortie/carte-veille-1129.json", "thread": "t23"}
+{"ts": "2026-11-28T23:01:04+00:00", "kind": "file_touched", "text": "sortie/carte-veille-1129.log", "thread": "t23"}
+{"ts": "2026-11-29T11:09:50+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-rustling-hammock.md", "thread": "t23"}
+{"ts": "2026-11-29T11:10:43+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-29T11:10:47+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-29T11:11:17+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-29T11:11:26+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-29T11:11:27+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-29T11:11:29+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-29T11:11:32+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-29T11:11:38+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-29T11:11:51+00:00", "kind": "file_touched", "text": "sortie/reunion-tests.log", "thread": "t23"}
+{"ts": "2026-11-29T11:16:09+00:00", "kind": "commit", "sha": "63fab30", "ctype": "feat", "thread": "t23"}
+{"ts": "2026-11-29T11:16:10+00:00", "kind": "commit", "sha": "74bbdda", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-29T11:16:10+00:00", "kind": "commit", "sha": "9c9b22f", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-29T11:16:14+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
+{"ts": "2026-11-29T11:16:24+00:00", "kind": "decision", "id": "d304", "text": "Reunion de la semaine LIVREE v1.9.57 (29/11, GitHub seul d127, demande bcc d354) : plantrack reunion ouvrir | note versions|nouveautes|maj|a-trancher <texte> | decide <texte> (vraie decision marquee reunion) | clore [resume] (compte rendu date) | voir [rN] | liste. Objet a part, jamais une phase (portes des parcours). Rappel au resume tant qu'ouverte, derniere reunion dans la fiche. Affichage dans le carnet bcc = cote bcc.", "par": "agent"}
