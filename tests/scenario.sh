@@ -2179,6 +2179,10 @@ import importlib.machinery as m, importlib.util as u, sys, pathlib
 l=m.SourceFileLoader("kvm", sys.argv[1]); sp=u.spec_from_loader("kvm", l); k=u.module_from_spec(sp); sys.modules["kvm"]=k; l.exec_module(k)
 p=pathlib.Path(sys.argv[2]); p.write_text("cpu  0 0 0 0 0 0 0 0 0 0\n"); a=k.cpu_compteurs(p)
 p.write_text("cpu  50 0 0 50 0 0 0 100 0 0\n"); print(k.cpu_libre(a, k.cpu_compteurs(p)))' "$KV" "$KF/stat2")"
+mp() { ORCH_ORANGE_DISPO=12 python3 -c 'import importlib.util as u,sys,json; a=json.loads(sys.argv[2]); sp=u.spec_from_file_location("pt",sys.argv[1]); m=u.module_from_spec(sp); sys.argv=["pt"]; sp.loader.exec_module(m); print(m.orch_memoire_pleine(a))' "$PT" "$1"; }
+check "d308 : RAM basse et secours plein = memoire pleine" "True" "$(mp '{"dispo":10,"swap":100}')"
+check "d308 : pression memoire forte = memoire pleine" "True" "$(mp '{"dispo":40,"swap":0,"psi_memory_full_60":20}')"
+check "d308 : processeur charge seul = pas de plafond" "False" "$(mp '{"dispo":40,"swap":100,"psi_cpu_some_60":90}')"
 printf 'import time\ntime.sleep(5)\n' > "$KF/kvm-lourd"
 check "gel : un kvm-lourd run sans enfant est un attendeur" "True False False" "$(python3 -c '
 import importlib.util as u, sys, subprocess, time

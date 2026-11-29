@@ -2035,6 +2035,14 @@ def orch_dossier_ouvert(nom):
     return dossier
 
 
+def orch_memoire_pleine(m):
+    """d308 (Mariella 29/11, 'Plafond selon la memoire') : la memoire elle-meme deborde
+    (RAM sous le rouge, pression memoire forte, ou RAM sous l'orange avec le secours plein)."""
+    return (m.get("dispo", 100) < ORCH_ROUGE_DISPO
+            or m.get("psi_memory_full_60", 0) > ORCH_ROUGE_PSI
+            or (m.get("dispo", 100) < orch_orange() and m.get("swap", 0) >= 90))
+
+
 def orch_orange():
     """Seuil orange de memoire disponible (%) en vigueur : la variable d'environnement si
     posee, sinon la valeur apprise (reglages.json), jamais sous la valeur de base."""
@@ -2491,19 +2499,23 @@ def orch_tour(etat, maintenant):
             # celle qui fait le plus gros travail)
             if len(cand) >= 2:
                 cand.sort(key=lambda sf: (-RANGS.index(sf[1]["rang"]), sf[1]["poids"]))
-                # une pause a vide ne soulage rien : seule compte une session qui a une commande a geler
+                # une pause a vide ne soulage rien : seule compte une session qui a une commande a geler.
+                # d308 : sauf quand la memoire deborde - la session attend alors son tour au guichet
+                # (hook PreToolUse) avant son prochain outil : elle n'ouvre plus rien de neuf.
+                plafond = orch_memoire_pleine(m)
                 for sid, f in cand[:-1]:
-                    if not orch_gelables(f["pid"], enfants):
+                    if not orch_gelables(f["pid"], enfants) and not plafond:
                         continue
                     geles = orch_geler(f["pid"], enfants)
-                    if not geles:
+                    if not geles and not plafond:
                         continue
                     pauses[sid] = {"ts": maintenant, "projet": f["projet"], "rang": f["rang"],
                                    "geles": geles}
                     etat["geste"] = maintenant
                     etat["nb_pauses"] = etat.get("nb_pauses", 0) + 1
                     orch_journal(f"pause {sid[:8]} ({f['projet']}, {f['rang']}, "
-                                 f"{f['poids'] // 2**20} Mo), {len(geles)} processus geles")
+                                 f"{f['poids'] // 2**20} Mo), {len(geles)} processus geles"
+                                 + (", memoire pleine : attend son tour" if plafond else ""))
                     orch_geste(etat, f"pause {sid[:8]} ({f['projet']})")
                     break
         elif feu == "vert" and pauses:
