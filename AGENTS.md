@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [332 commits]
-  fichiers recemment ecrits : ../../../root/.claude/plans/contexte-reconstruit-par-le-glimmering-meadow.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-validated-cray.md, tests/scenario.sh, pyproject.toml, ../../../etc/kvm-lourd/types.conf, sortie/carte-suite-1129b.json
+FIL ACTIF — t23 : guides de test automatiques (d100) [333 commits]
+  fichiers recemment ecrits : ../../../root/.claude/plans/contexte-reconstruit-par-le-validated-cray.md, tests/scenario.sh, pyproject.toml, ../../../etc/kvm-lourd/types.conf, sortie/carte-suite-1129b.json, sortie/carte-veille-1129c.json
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -337,6 +337,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d309 : Mariella (tel 29/11, carte Suite apres v1.9.59) : 'Observer jusqu'a dimanche (Recommande)' - file reparee (b56) + plafond memoire (d308) en… (agent)
   d310 : Mariella (tel 29/11 : 'verifie que ce qui est en attente ne reste pas bloque' + 'la position dans la file doit s'afficher dans bcc') : la f… (agent)
   d311 : 29/11 soir : session promovie a arrete son essai de voix et l'a relance par la file (voix-locale, un essai a la fois, 50 min par moteur) ; … (agent)
+  d312 : Mariella (tel 29/11 soir, carte File verifiee) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - file kvm-lourd verifiee … (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
