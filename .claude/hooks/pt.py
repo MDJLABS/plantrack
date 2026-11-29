@@ -1634,12 +1634,27 @@ def orch_gelables(pid, enfants):
                     continue
         except OSError:
             continue
-        for p in [d] + orch_descendants(d, enfants):
+        arbre = [d] + orch_descendants(d, enfants)
+        if any(orch_attend_file(p, enfants) for p in arbre):
+            continue    # b56 : une commande qui attend dans la file ne consomme rien, la geler ne soulage pas
+        for p in arbre:
             st = orch_stat(p)
             if p in geles or not st or st[0] in ORCH_JAMAIS:
                 continue
             geles.append(p)
     return geles
+
+
+def orch_attend_file(pid, enfants):
+    """Vrai pour un `kvm-lourd run` encore en file : il n'a pas lance sa commande (aucun enfant)."""
+    if enfants.get(pid):
+        return False
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            a = f.read().split(b"\0")
+    except OSError:
+        return False
+    return any(x.endswith(b"kvm-lourd") for x in a[:2]) and b"run" in a[1:3]
 
 
 def orch_degeler(pids):
@@ -2787,11 +2802,20 @@ def hook_pretool():
             trace("hook-pretool : kvm-lourd classe", e)
             return orch_noter(note)
         type_ = t.nom
+        # b56 : le rang de la session (fiche de l'orchestre) part avec la commande ;
+        # en dur a 'agent', une session ou Mariella est presente attendait comme les autres
+        qui = "agent"
+        try:
+            rang = ((orch_etat_frais() or {}).get("sessions") or {}).get(sid, {}).get("rang")
+            if rang in ("humain", "agent", "fond"):
+                qui = rang
+        except Exception as e:
+            trace("hook-pretool : rang", e)
         go = f"{est / 2**30:.1f}".replace(".", ",")
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "updatedInput": {**ti, "run_in_background": True,
-                             "command": f"kvm-lourd run --qui=agent --type={type_} -- "
+                             "command": f"kvm-lourd run --qui={qui} --type={type_} -- "
                                         f"bash -c {shlex.quote(cmd)}"},
             "additionalContext": (note + "\n" if note else "") + f"⏳ Commande passée par la file kvm-lourd ({type_}, ~{go} Go "
                                  "estimés), en arrière-plan : tu seras notifié à la fin. Ne la "

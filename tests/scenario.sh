@@ -2161,6 +2161,31 @@ echo GUICHET_AGENT=0 > "$TK/cap.conf"; feu_k rouge
 check "guichet : interrupteur a 0 = ancien comportement" "False" "$(retenu agent 300)"
 printf '{"feu":"rouge","ts":%s}' "$(( $(date +%s) - 300 ))" > "$TK/etat.json"; : > "$TK/cap.conf"
 check "guichet : feu perime = fail-open" "False" "$(retenu agent 300)"
+# b56 : file morte interdite (anti-famine), steal hors CPU libre, attendeur gele ignore
+KF="$TK/famine"; mkdir -p "$KF"; printf 'MemTotal: 16000000 kB\nMemAvailable: 12000000 kB\n' > "$KF/meminfo"
+printf 'cpu  0 0 0 0 0 0 0 0 0 0\n' > "$KF/stat"
+feu_k rouge
+famine() { PLANTRACK_CAPACITE="$TK/cap.conf" PLANTRACK_ORCHESTRE="$TK" KVM_LOURD_ETAT="$KF/etat" KVM_LOURD_MEMINFO="$KF/meminfo" KVM_LOURD_STAT="$KF/stat" KVM_LOURD_POLL=0.1 KVM_LOURD_FAMINE="$1" KVM_LOURD_SANS_SYSTEMD=1 timeout 20 python3 -c '
+import importlib.machinery as m, importlib.util as u, sys, os, time
+l=m.SourceFileLoader("kvm", sys.argv[1]); sp=u.spec_from_loader("kvm", l); k=u.module_from_spec(sp); sys.modules["kvm"]=k; l.exec_module(k)
+cfg=k.Config.depuis_env(); f=k.File(cfg.etat)
+moi=k.Entree(id="1", pid=os.getpid(), debut_pid=k.debut_processus(os.getpid()), qui="agent", type="tests", projet="x", estimation=2**30, inscrit_le=time.time())
+with f: f.ecrire(moi)
+print(k.attendre(cfg, f, moi, float(sys.argv[2]), []))' "$KV" "$2"; }
+check "famine : au rouge, file vide, la tete part apres le delai" "None" "$(famine 1 10)"
+check "famine : desactivee (0), la tache attend jusqu'a l'abandon" "75" "$(famine 0 2)"
+check "cpu : le temps vole par l'hebergeur n'est pas compte" "50.0" "$(python3 -c '
+import importlib.machinery as m, importlib.util as u, sys, pathlib
+l=m.SourceFileLoader("kvm", sys.argv[1]); sp=u.spec_from_loader("kvm", l); k=u.module_from_spec(sp); sys.modules["kvm"]=k; l.exec_module(k)
+p=pathlib.Path(sys.argv[2]); p.write_text("cpu  0 0 0 0 0 0 0 0 0 0\n"); a=k.cpu_compteurs(p)
+p.write_text("cpu  50 0 0 50 0 0 0 100 0 0\n"); print(k.cpu_libre(a, k.cpu_compteurs(p)))' "$KV" "$KF/stat2")"
+printf 'import time\ntime.sleep(5)\n' > "$KF/kvm-lourd"
+check "gel : un kvm-lourd run sans enfant est un attendeur" "True False False" "$(python3 -c '
+import importlib.util as u, sys, subprocess, time
+pt, faux = sys.argv[1], sys.argv[2]
+sp=u.spec_from_file_location("pt",pt); mo=u.module_from_spec(sp); sys.argv=["pt"]; sp.loader.exec_module(mo)
+p=subprocess.Popen([sys.executable, faux, "run", "--qui=agent"]); q=subprocess.Popen(["sleep","5"]); time.sleep(0.3)
+print(mo.orch_attend_file(p.pid, {}), mo.orch_attend_file(p.pid, {p.pid:[1]}), mo.orch_attend_file(q.pid, {})); p.kill(); q.kill()' "$PT" "$KF/kvm-lourd")"
 OD3="$TMP/orch3"; mkdir -p "$OD3"
 printf '#!/bin/sh\necho "$@" >> %s/bulles\n' "$OD3" > "$OD3/alerte"; chmod +x "$OD3/alerte"
 P3() { PLANTRACK_ORCHESTRE="$OD3" ORCH_ALERTE="$OD3/alerte" DISQUE_ALERTE_PCT=0 python3 -c 'import importlib.util as u,sys,time; sp=u.spec_from_file_location("pt",sys.argv[1]); m=u.module_from_spec(sp); sys.argv=["pt"]; sp.loader.exec_module(m); e={}; m.orch_pannes(e,time.time()); m.orch_pannes(e,time.time()); time.sleep(0.5)' "$PT"; }

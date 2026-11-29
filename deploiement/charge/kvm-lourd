@@ -309,6 +309,16 @@ def vivante(e: Entree) -> bool:
     return debut_processus(e.pid) == e.debut_pid
 
 
+def gelee(e: Entree) -> bool:
+    """Processus en pause (SIGSTOP de l'orchestre, etat T) : il ne peut pas s'admettre,
+    il ne doit donc pas bloquer ceux qui sont derriere lui (b56)."""
+    try:
+        brut = Path(f"/proc/{e.pid}/stat").read_text()
+        return brut[brut.rindex(")") + 2] in "Tt"
+    except (OSError, ValueError, IndexError):
+        return False
+
+
 class File:
     """Dossier d'entrees JSON ; `with file:` tient le verrou exclusif."""
 
@@ -413,7 +423,8 @@ def peut_partir(moi: Entree, entrees: list[Entree], dispo: int,
     croissance : ce que les taches en cours vont encore allouer
     """
     en_cours = [e for e in entrees if e.etat == "en_cours" and e.id != moi.id]
-    attente = sorted((e for e in entrees if e.etat == "attente" and e.id != moi.id), key=ordre)
+    attente = sorted((e for e in entrees if e.etat == "attente" and e.id != moi.id
+                      and not gelee(e)), key=ordre)
     devant = [e for e in attente if ordre(e) < ordre(moi)]
     if moi.estimation > budget_total:
         # ne rentrera jamais dans le budget : passe seule, a son tour, et
@@ -451,6 +462,11 @@ class Config:
     # Taches lourdes en meme temps (choix de Mariella, tel 30/10 : "Verifs lourdes
     # en file") : 1 = une par une. Le 30/10 a 16h20, quatre tournaient ensemble.
     parallele: int = 1
+    # b56 (29/11, choix de Mariella 'Reparer la file') : quand AUCUNE tache lourde ne
+    # tourne, la tete de file part apres ce delai meme si le feu ou le CPU disent non.
+    # Le 29/11 la file est restee figee 2 h : la charge venait d'ailleurs (navigateurs,
+    # docker, steal), retenir la file ne la faisait pas baisser. 0 = desactive.
+    famine: float = 600
 
     @classmethod
     def depuis_env(cls, env: Mapping = os.environ) -> "Config":
@@ -469,6 +485,7 @@ class Config:
             systemd=(env.get("KVM_LOURD_SANS_SYSTEMD") != "1"
                      and shutil.which("systemd-run") is not None),
             parallele=max(1, int(env.get("KVM_LOURD_PARALLELE", "1"))),
+            famine=float(env.get("KVM_LOURD_FAMINE", "600")),
         )
 
 
@@ -498,7 +515,9 @@ def cpu_compteurs(stat: Path) -> tuple[int, int] | None:
         for ligne in stat.read_text().splitlines():
             if ligne.startswith("cpu "):
                 v = [int(x) for x in ligne.split()[1:9]]
-                return v[3] + v[4], sum(v)    # idle + iowait
+                # b56 : le temps vole par l'hebergeur (steal, v[7]) n'est ni libre ni
+                # a nous : le compter dans le total faisait croire le CPU toujours plein.
+                return v[3] + v[4], sum(v[:7])    # idle + iowait, hors steal
     except (OSError, ValueError):
         pass
     return None
@@ -665,7 +684,16 @@ def attendre(cfg: Config, file: File, moi: Entree, attente_max: float,
             croissance = sum(max(0, e.estimation - lire_cgroup(cfg.cgroup, e.id, "memory.current"))
                              for e in entrees if e.etat == "en_cours" and e.id != moi.id)
             place = sum(e.etat == "en_cours" and e.id != moi.id for e in entrees) < cfg.parallele
-            if cpu_ok and place and not retenu_par_orchestre(moi) and peut_partir(moi, entrees, dispo, cfg.budget, croissance):
+            # b56 : file morte interdite. Rien ne tourne, moi attend depuis cfg.famine s :
+            # le feu et le CPU ne retiennent plus, seule la memoire (peut_partir) compte.
+            famine = (cfg.famine > 0 and time.monotonic() - debut >= cfg.famine
+                      and not any(e.etat == "en_cours" for e in entrees if e.id != moi.id))
+            retenue = not famine and (not cpu_ok or retenu_par_orchestre(moi))
+            if place and not retenue and peut_partir(moi, entrees, dispo, cfg.budget, croissance):
+                if famine and (not cpu_ok or retenu_par_orchestre(moi)):
+                    avertir(f"rien ne tourne depuis {int(time.monotonic() - debut)} s : "
+                            "elle passe malgre le feu")
+                    journaliser(cfg, f"famine {moi.projet}/{moi.type} : passe malgre le feu")
                 if moi.estimation > cfg.budget:
                     avertir(f"estimee a {lisible(moi.estimation)}, plus que le budget "
                             f"({lisible(cfg.budget)}) : elle passe seule")
