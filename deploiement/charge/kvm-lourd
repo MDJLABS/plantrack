@@ -823,10 +823,24 @@ def _classe(cfg: Config, commande: str) -> int:
     return 0
 
 
-def _status(cfg: Config) -> int:
+def _status(cfg: Config, en_json: bool = False) -> int:
     file = File(cfg.etat)
     with file:
         entrees = file.purger()
+    if en_json:
+        # Pour bcc (29/11, Mariella : « ce qui est en attente doit s'afficher dans bcc pour
+        # montrer en quelle position elle attend dans la file ») : rang 1 = la prochaine qui part.
+        attente = sorted((e for e in entrees if e.etat == "attente"), key=ordre)
+        rangs = {e.id: i for i, e in enumerate(attente, 1)}
+        print(json.dumps({
+            "dispo": memoire_dispo(cfg.meminfo), "reserve": reserve_effective(cfg),
+            "taille": len(attente),
+            "file": [{"projet": e.projet, "type": e.type, "qui": e.qui, "etat": e.etat,
+                      "rang": rangs.get(e.id), "estimation": e.estimation,
+                      "inscrit_le": e.inscrit_le, "commande": e.commande[:120]}
+                     for e in sorted(entrees, key=lambda e: (e.etat != "en_cours", ordre(e)))],
+        }, ensure_ascii=False))
+        return 0
     print(f"RAM dispo {lisible(memoire_dispo(cfg.meminfo))} (reserve {lisible(reserve_effective(cfg))}), "
           f"{cfg.libre:.0f} % de RAM et de processeur toujours laisses libres, "
           f"budget lourd.slice {lisible(cfg.budget)}")
@@ -869,14 +883,15 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("commande", nargs=argparse.REMAINDER)
     c = sous.add_parser("classe", help="type lourd d'une commande (rien si legere)")
     c.add_argument("commande")
-    sous.add_parser("status", help="voir la file")
+    st = sous.add_parser("status", help="voir la file")
+    st.add_argument("--json", action="store_true", help="sortie lisible par bcc (rang de chaque attente)")
     sous.add_parser("estime", help="voir les estimations")
     a = p.parse_args(argv)
     cfg = Config.depuis_env()
     if a.cmd == "classe":
         return _classe(cfg, a.commande)
     if a.cmd == "status":
-        return _status(cfg)
+        return _status(cfg, a.json)
     if a.cmd == "estime":
         return _estime(cfg)
     commande = a.commande[1:] if a.commande[:1] == ["--"] else a.commande
