@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [319 commits]
-  fichiers recemment ecrits : sortie/carte-veille-1129.json, sortie/carte-veille-1129.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-rustling-hammock.md, .claude/hooks/pt.py, sortie/reunion-tests.log, pyproject.toml
+FIL ACTIF — t23 : guides de test automatiques (d100) [320 commits]
+  fichiers recemment ecrits : .claude/hooks/pt.py, sortie/reunion-tests.log, pyproject.toml, sortie/carte-suite-1129.json, sortie/carte-suite-1129.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-glimmering-meadow.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -326,6 +326,8 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d302 : Mariella (tel, 28/11, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23, d300, d301) (agent)
   d303 : Mariella (tel, 28/11 soir, plan approuve apres relance auto) : rien a faire, veille silencieuse (d23, d302) (agent)
   d304 : Reunion de la semaine LIVREE v1.9.57 (29/11, GitHub seul d127, demande bcc d354) : plantrack reunion ouvrir | note versions|nouveautes|maj|… (agent)
+  d305 : Mariella (tel, 29/11, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23, d302) ; re… (agent)
+  d306 : Mariella (tel, 29/11, plan approuve apres depeche bcc) : rien a faire, veille silencieuse (d23, d305) (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
