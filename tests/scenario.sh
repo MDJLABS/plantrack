@@ -2168,5 +2168,31 @@ P3
 check "pannes : disque plein = une bulle" "disque du serveur est plein" "$(cat "$OD3/bulles" 2>/dev/null)"
 check_exit "pannes : la meme panne ne se redit pas" 1 "$(grep -c disque "$OD3/bulles" 2>/dev/null)"
 
+# Reunion de la semaine (d354 bcc) : ouvrir, noter, decider, clore
+out=$(python3 "$PT" reunion ouvrir 2>&1)
+check "reunion : ouvrir donne un id et l'ordre du jour" "ouverte. Ordre du jour" "$out"
+RID=$(printf '%s' "$out" | grep -oE 'reunion r[0-9]+' | head -1 | cut -d' ' -f2)
+python3 "$PT" reunion ouvrir >/dev/null 2>&1; rc=$?
+check_exit "reunion : une seconde ouverture est refusee" 1 "$rc"
+check "reunion : le resume rappelle la reunion ouverte" "REUNION DE LA SEMAINE $RID OUVERTE" "$(ctx startup)"
+python3 "$PT" reunion note bidon "x" >/dev/null 2>&1; rc=$?
+check_exit "reunion : rubrique inconnue refusee" 1 "$rc"
+python3 "$PT" reunion note versions "$RID" >/dev/null 2>&1; rc=$?
+check_exit "reunion : un identifiant n'est pas une note" 1 "$rc"
+check "reunion : note de versions" "$RID / versions" "$(python3 "$PT" reunion note versions "next 15.2 -> 15.3 dispo" 2>&1)"
+check "reunion : a-trancher rappelle la carte" "part en carte" "$(python3 "$PT" reunion note a-trancher "montee majeure de Next" 2>&1)"
+out=$(python3 "$PT" reunion decide "passer next en 15.3" 2>&1)
+check "reunion : decide acte une vraie decision" "actee (reunion $RID)" "$out"
+check "reunion : la decision est dans la fiche" "Reunion $RID du" "$(python3 "$PT" decisions 2>&1)"
+out=$(python3 "$PT" reunion clore "rien de bloquant" 2>&1)
+check "reunion : clore rend le compte rendu" "En bref : rien de bloquant" "$out"
+check "reunion : le compte rendu liste la decision" "passer next en 15.3" "$out"
+check "reunion : rubrique vide dite rien" "Mises a jour faites : rien" "$out"
+check_not "reunion : plus de rappel une fois close" "OUVERTE depuis" "$(ctx startup)"
+check "reunion : la fiche cite la derniere reunion" "DERNIERE REUNION DE LA SEMAINE : $RID" "$(python3 "$PT" status 2>&1)"
+check "reunion : liste" "close" "$(python3 "$PT" reunion liste 2>&1)"
+python3 "$PT" reunion clore >/dev/null 2>&1; rc=$?
+check_exit "reunion : clore sans reunion ouverte refuse" 1 "$rc"
+
 echo
 [ "$fail" = 0 ] && echo "TOUS LES TESTS PASSENT" || { echo "DES TESTS ECHOUENT"; exit 1; }

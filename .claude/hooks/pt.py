@@ -174,7 +174,8 @@ def project():
     """Rejoue le journal et renvoie l'etat courant."""
     st = {"threads": {}, "bugs": {}, "decisions": [], "inbox": [], "active": None,
           "phases": {}, "tasks": {}, "pieges": {}, "questions": {}, "testcheck": False,
-          "guides": {}, "steps": {}, "parcours": {}, "tri_plus_tard": "", "jetons": {}}
+          "guides": {}, "steps": {}, "parcours": {}, "tri_plus_tard": "", "jetons": {},
+          "reunions": {}}
     for ev in read_events():
         k = ev.get("kind") if isinstance(ev, dict) else None
         if k is None:
@@ -242,7 +243,19 @@ def project():
                 })
         elif k == "decision":
             st["decisions"].append({"id": ev["id"], "text": ev.get("text", ""), "ts": ev["ts"],
-                                    "par": ev.get("par")})
+                                    "par": ev.get("par"), "reunion": ev.get("reunion")})
+            if (r := st["reunions"].get(ev.get("reunion"))):
+                r["decisions"].append(ev["id"])
+        elif k == "reunion_ouvre":
+            st["reunions"][ev["id"]] = {"id": ev["id"], "ts": ev["ts"], "notes": [],
+                                        "decisions": [], "clos": None, "resume": ""}
+        elif k == "reunion_note":
+            if (r := st["reunions"].get(ev["id"])):
+                r["notes"].append({"rubrique": ev.get("rubrique", ""), "text": ev.get("text", ""),
+                                   "ts": ev["ts"]})
+        elif k == "reunion_clos":
+            if (r := st["reunions"].get(ev["id"])):
+                r["clos"], r["resume"] = ev["ts"], ev.get("text", "")
         elif k == "note":
             st["inbox"].append({"id": ev["id"], "text": ev.get("text", ""), "ts": ev["ts"]})
         elif k == "note_filed":
@@ -582,6 +595,15 @@ def context_block(st, header=True, rules=True, full=True):
                 "attentes plus-tard`, 7 j).")
         sec("Lis l'etat COMPLET avant de coder : AGENTS.md, section « instantane de l'etat » (ou `plantrack status`).")
 
+    if (ro := reunion_ouverte(st)):
+        sec(f"\nREUNION DE LA SEMAINE {ro['id']} OUVERTE depuis le {ro['ts'][:10]} : la finir "
+            "(`plantrack reunion voir`) puis `plantrack reunion clore [resume]`.")
+    elif full and st["reunions"]:
+        der = list(st["reunions"].values())[-1]
+        sec(f"\nDERNIERE REUNION DE LA SEMAINE : {der['id']} du {der['ts'][:10]}, "
+            f"{len(der['notes'])} note(s), {len(der['decisions'])} decision(s) "
+            f"(`plantrack reunion voir {der['id']}`).")
+
     if st.get("testcheck"):
         for g in list(st["guides"].values())[:6]:
             if (pend := [s for s in g["steps"] if st["steps"][s]["verdict"] is None]):
@@ -612,7 +634,7 @@ def texte_invalide(text, usage):
     t = (text or "").strip()
     if t.startswith("-"):
         return usage
-    m = re.fullmatch(r"(b|d|pg|q|t|g|s|a)\d+", t)
+    m = re.fullmatch(r"(b|d|pg|q|t|g|s|a|r)\d+", t)
     if m:
         if m.group(1) == "pg":
             return f"{usage}\n(pour clore le piege {t} : plantrack piege-clos {t} <motif : ce qui l'a regle>)"
@@ -648,6 +670,86 @@ def cmd_decide(text, par="humain"):
     did = next_id("d")
     append("decision", id=did, text=text, par=par if par == "agent" else None)
     return f"[PlanTrack] decision {did} actee : {trunc(text, 80)}"
+
+
+# Reunion de la semaine (d354 bcc) : un objet a part, jamais une phase (une phase
+# toucherait aux portes des parcours). Ordre du jour fixe, compte rendu date.
+RUBRIQUES = {"versions": "Versions relevees", "nouveautes": "Nouveautes utiles au projet",
+             "maj": "Mises a jour faites", "a-trancher": "A trancher avec l'humain"}
+USAGE_REUNION = ("usage : plantrack reunion ouvrir | note <" + "|".join(RUBRIQUES)
+                 + "> <texte> | decide <texte> | clore [resume] | voir [rN] | liste")
+
+
+def reunion_ouverte(st):
+    return next((r for r in reversed(st["reunions"].values()) if not r["clos"]), None)
+
+
+def reunion_cr(st, r):
+    """Compte rendu d'une reunion : l'ordre du jour, rubrique par rubrique."""
+    etat = f"close le {r['clos'][:10]}" if r["clos"] else "OUVERTE"
+    out = [f"Reunion de la semaine {r['id']} du {r['ts'][:10]} ({etat})"]
+    for cle, titre in RUBRIQUES.items():
+        notes = [n["text"] for n in r["notes"] if n["rubrique"] == cle]
+        out.append(f"  {titre} :" + ("" if notes else " rien"))
+        out += [f"    - {trunc(t, 200)}" for t in notes]
+    decs = {d["id"]: d for d in st["decisions"]}
+    out.append("  Decisions :" + ("" if r["decisions"] else " aucune"))
+    out += [f"    {d} : {trunc(decs[d]['text'], 200)}" for d in r["decisions"] if d in decs]
+    if r["resume"]:
+        out.append(f"  En bref : {trunc(r['resume'], 300)}")
+    return "\n".join(out)
+
+
+def cmd_reunion(args, st):
+    verbe, reste = (args[0] if args else "voir"), args[1:]
+    r = reunion_ouverte(st)
+    if verbe == "ouvrir":
+        if r:
+            return (f"[PlanTrack] refuse : la reunion {r['id']} du {r['ts'][:10]} est encore "
+                    "ouverte (`plantrack reunion clore`).")
+        rid = next_id("r")
+        append("reunion_ouvre", id=rid)
+        return (f"[PlanTrack] reunion {rid} ouverte. Ordre du jour : "
+                + " ; ".join(f"{c} = {t}" for c, t in RUBRIQUES.items())
+                + "\nNote au fil de l'eau : `plantrack reunion note <rubrique> <texte>`, "
+                "decision : `plantrack reunion decide <texte>`, puis `plantrack reunion clore [resume]`.")
+    if verbe in ("note", "decide", "clore") and not r:
+        return "[PlanTrack] refuse : aucune reunion ouverte (`plantrack reunion ouvrir`)."
+    if verbe == "note":
+        if len(reste) < 2 or reste[0] not in RUBRIQUES:
+            return USAGE_REUNION
+        texte = " ".join(reste[1:])
+        if (err := texte_invalide(texte, USAGE_REUNION)):
+            return err
+        append("reunion_note", id=r["id"], rubrique=reste[0], text=texte)
+        rappel = ("\n(une vraie question a l'humain part en carte et en `plantrack question` : "
+                  "la note ne fait que la consigner)") if reste[0] == "a-trancher" else ""
+        return f"[PlanTrack] {r['id']} / {reste[0]} : {trunc(texte, 80)}" + rappel
+    if verbe == "decide":
+        texte = " ".join(reste)
+        usage = "usage : plantrack reunion decide <texte>"
+        if not texte or texte_invalide(texte, usage):
+            return texte_invalide(texte, usage) or usage
+        did = next_id("d")
+        append("decision", id=did, text=f"Reunion {r['id']} du {r['ts'][:10]} : {texte}",
+               par="agent", reunion=r["id"])
+        return f"[PlanTrack] decision {did} actee (reunion {r['id']}) : {trunc(texte, 80)}"
+    if verbe == "clore":
+        append("reunion_clos", id=r["id"], text=" ".join(reste) or None)
+        st = project()
+        return "[PlanTrack] reunion close.\n" + reunion_cr(st, st["reunions"][r["id"]])
+    if verbe == "liste":
+        if not st["reunions"]:
+            return "aucune reunion."
+        return "\n".join(f"{x['id']:>4}  {x['ts'][:10]}  {'close' if x['clos'] else 'ouverte':<8} "
+                         f"{len(x['notes'])} note(s), {len(x['decisions'])} decision(s)"
+                         for x in st["reunions"].values())
+    if verbe == "voir":
+        x = st["reunions"].get(reste[0]) if reste else (r or (list(st["reunions"].values()) or [None])[-1])
+        if not x:
+            return f"reunion introuvable : {reste[0]}" if reste else "aucune reunion."
+        return reunion_cr(st, x)
+    return USAGE_REUNION
 
 
 def cmd_piege(text):
@@ -1084,7 +1186,8 @@ CLI humaine : plantrack status | bugs | inbox | verify <id> | reject <id> -m ...
               plantrack bilan [--all [--rattraper]] [--jours N]   ce qui a avance, ce qui attend ton avis (--rattraper : ronde des depots en retard)
               plantrack releve [--rapport]   releve de sante de la flotte (bulle sur panne neuve) | rapport final
               plantrack orchestre [--boucle|--tour|--tout-reprendre|--essai-alertes]   charge du serveur : feu, sessions, pauses
-              plantrack attentes [plus-tard]   ce qui attend ton avis depuis plus de 7 jours (tri groupe)"""
+              plantrack attentes [plus-tard]   ce qui attend ton avis depuis plus de 7 jours (tri groupe)
+              plantrack reunion ouvrir | note versions|nouveautes|maj|a-trancher <texte> | decide <texte> | clore [resume] | voir [rN] | liste   reunion de la semaine (compte rendu date)"""
 
 
 # -------------------------------------------------------------------------- hooks
@@ -5184,6 +5287,9 @@ def cli(argv):
         if not args:
             sys.exit("usage : plantrack piege <texte>")
         ecrit(cmd_piege(" ".join(args)))
+    elif cmd == "reunion":
+        msg = cmd_reunion(args, st)
+        ecrit(msg) if args[:1] and args[0] in ("ouvrir", "note", "decide", "clore") else print(msg)
     elif cmd == "piege-clos":
         print(cmd_piege_clos(args[0] if args else "", " ".join(args[1:])))
     elif cmd == "question":
