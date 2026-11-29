@@ -224,9 +224,11 @@ export async function consignerPoint(
       ? precedent
       : { date: scenario.date, verdicts: {} };
     // d314 : les captures jointes à un "ko"/"bloque" restent quand on confirme la remarque
-    // (second appel) ; un passage à "ok" les détache (les fichiers restent sur le disque).
+    // (second appel, `avertir`) ; un nouveau clic Non/Bloquant (`avertir = false`) repart sans
+    // capture, comme la carte qui vide ses vignettes ; un passage à "ok" les détache aussi.
+    // Les fichiers détachés restent sur le disque (dossier ignoré par git).
     const capturesAvant = base.verdicts[stepId]?.captures;
-    const garder = v !== "ok" && Array.isArray(capturesAvant) && capturesAvant.length > 0;
+    const garder = v !== "ok" && avertir && Array.isArray(capturesAvant) && capturesAvant.length > 0;
     const entree: VerdictStocke = {
       v, a: new Date().toISOString(), ...(propre ? { note: propre } : {}), ...(garder ? { captures: capturesAvant } : {}),
     };

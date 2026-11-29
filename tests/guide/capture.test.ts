@@ -98,7 +98,7 @@ await step("capture jointe : fichier écrit, chemin dans le registre, 3 au plus"
 });
 
 await step("la confirmation de la remarque garde les captures", async () => {
-  await consignerPoint(principal.id, "p2", "ko", "le bouton est caché", false);
+  await consignerPoint(principal.id, "p2", "ko", "le bouton est caché");
   const x = (await etat())[principal.id].verdicts.p2;
   assert.equal(x.note, "le bouton est caché");
   assert.equal(x.captures.length, 3);
@@ -111,6 +111,13 @@ await step("retrait : seulement un chemin listé, fichier supprimé", async () =
   assert.equal(r.error, null);
   assert.equal(r.captures!.length, 2);
   await assert.rejects(access(join(racine, premiere)));
+});
+
+await step("nouveau clic Non : repart sans capture (comme la carte)", async () => {
+  await consignerPoint(principal.id, "p4", "ko", undefined, false);
+  assert.equal((await joindreCapture(principal.id, "p4", form(JPEG))).error, null);
+  await consignerPoint(principal.id, "p4", "ko", undefined, false);
+  assert.equal((await etat())[principal.id].verdicts.p4.captures, undefined);
 });
 
 await step("passage à ok : les captures sont détachées du point", async () => {
