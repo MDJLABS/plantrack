@@ -2207,6 +2207,30 @@ import importlib.machinery as m, importlib.util as u, sys, pathlib
 l=m.SourceFileLoader("kvm", sys.argv[1]); sp=u.spec_from_loader("kvm", l); k=u.module_from_spec(sp); sys.modules["kvm"]=k; l.exec_module(k)
 p=pathlib.Path(sys.argv[2]); p.write_text("cpu  0 0 0 0 0 0 0 0 0 0\n"); a=k.cpu_compteurs(p)
 p.write_text("cpu  50 0 0 50 0 0 0 100 0 0\n"); print(k.cpu_libre(a, k.cpu_compteurs(p)))' "$KV" "$KF/stat2")"
+# d358 : une tache agent relancable cede sa place a une tache humaine qui attend (une fois).
+# Sans systemd seul l'enfant direct est arrete : d'ou le exec (en vrai, le scope arrete tout).
+cede() { python3 -c '
+import importlib.machinery as m, importlib.util as u, sys, os, time
+l=m.SourceFileLoader("kvm", sys.argv[1]); sp=u.spec_from_loader("kvm", l); k=u.module_from_spec(sp); sys.modules["kvm"]=k; l.exec_module(k)
+R=k.Config.relancables; t=time.time(); p=os.getpid(); d=k.debut_processus(p)
+E=lambda i,qui,etat,typ="gradle",ins=t-60,cede=0,dem=0: k.Entree(id=i,pid=p,debut_pid=d,qui=qui,type=typ,projet="x",estimation=1,inscrit_le=ins,etat=etat,cede=cede,demarre_le=dem)
+h=E("h","humain","attente"); a=E("a","agent","en_cours",dem=t-30)
+r=[k.doit_ceder(a,[a,h],t,15,R), k.doit_ceder(E("a","agent","en_cours",cede=1),[h],t,15,R),
+   k.doit_ceder(E("a","agent","en_cours",typ="voix"),[h],t,15,R),
+   k.doit_ceder(a,[a,E("h","humain","attente",ins=t-5)],t,15,R),
+   k.doit_ceder(a,[a,E("b","agent","en_cours",dem=t-1),h],t,15,R), k.doit_ceder(a,[a,h],t,0,R)]
+print(" ".join(map(str,r)))' "$KV"; }
+check "cession : agent cede ; deja cede, voix, humain trop recent, pas la derniere partie, desactive = non" "True False False False False False" "$(cede)"
+KC="$KF/cession"; mkdir -p "$KC"
+kc() { KVM_LOURD_ETAT="$KC" KVM_LOURD_MEMINFO="$KF/meminfo" KVM_LOURD_STAT="$KF/stat" KVM_LOURD_POLL=0.2 KVM_LOURD_CESSION=1 KVM_LOURD_SANS_SYSTEMD=1 KVM_LOURD_BULLE=0 PLANTRACK_ORCHESTRE="$TMP/absent" timeout 40 python3 "$KV" run "$@"; }
+feu_k vert
+( kc --qui=agent --type=gradle --projet=x -- sh -c "echo agent >> $KC/trace; exec sleep 4" >/dev/null 2>"$KC/agent.err"; echo "agent:$?" >> "$KC/trace" ) &
+AG=$!; sleep 1.5
+kc --qui=humain --type=gradle --projet=x -- sh -c "echo humain >> $KC/trace" >/dev/null 2>&1
+wait $AG
+check "cession : l'agent part, cede, l'humain passe, l'agent repart et finit" "agent humain agent agent:0" "$(tr '\n' ' ' < "$KC/trace" | sed 's/ $//')"
+check "cession : l'agent est prevenu" "lui cede la place" "$(cat "$KC/agent.err")"
+check "cession : le journal la note" "cede x/gradle" "$(cat "$KC/journal.log")"
 mp() { ORCH_ORANGE_DISPO=12 python3 -c 'import importlib.util as u,sys,json; a=json.loads(sys.argv[2]); sp=u.spec_from_file_location("pt",sys.argv[1]); m=u.module_from_spec(sp); sys.argv=["pt"]; sp.loader.exec_module(m); print(m.orch_memoire_pleine(a))' "$PT" "$1"; }
 check "d308 : RAM basse et secours plein = memoire pleine" "True" "$(mp '{"dispo":10,"swap":100}')"
 check "d308 : pression memoire forte = memoire pleine" "True" "$(mp '{"dispo":40,"swap":0,"psi_memory_full_60":20}')"

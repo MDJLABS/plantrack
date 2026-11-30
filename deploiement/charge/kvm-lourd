@@ -294,6 +294,8 @@ class Entree:
     inscrit_le: float
     etat: str = "attente"   # attente | en_cours
     commande: str = ""
+    cede: int = 0           # d358 : places deja cedees a une tache humaine (une seule)
+    demarre_le: float = 0   # passage en_cours (time.time) : la derniere partie cede
 
 
 def debut_processus(pid: int) -> int | None:
@@ -415,6 +417,23 @@ def retenu_par_orchestre(moi: Entree, etat: str | None = None) -> bool:
         return False
 
 
+def doit_ceder(moi: Entree, entrees: list[Entree], maintenant: float, delai: float,
+               relancables: frozenset) -> bool:
+    """d358 (bcc, choix de Mariella 30/11 'Automatique plus tard') : une tache agent/fond
+    relancable en cours cede sa place a une tache humaine qui attend depuis delai s.
+    Une seule cession par tache ; avec plusieurs en cours, seule la derniere partie cede."""
+    if delai <= 0 or moi.qui == "humain" or moi.type not in relancables or moi.cede:
+        return False
+    if not any(e.qui == "humain" and e.etat == "attente" and e.id != moi.id
+               and maintenant - e.inscrit_le >= delai and not gelee(e) for e in entrees):
+        return False
+    candidates = [e for e in entrees if e.etat == "en_cours" and e.qui != "humain"
+                  and e.type in relancables and not e.cede]
+    if not any(e.id == moi.id for e in candidates):
+        candidates.append(moi)
+    return max(candidates, key=lambda e: (e.demarre_le, e.id)).id == moi.id
+
+
 def peut_partir(moi: Entree, entrees: list[Entree], dispo: int,
                 budget_total: int, croissance: int) -> bool:
     """moi peut-elle demarrer maintenant ?
@@ -467,6 +486,11 @@ class Config:
     # Le 29/11 la file est restee figee 2 h : la charge venait d'ailleurs (navigateurs,
     # docker, steal), retenir la file ne la faisait pas baisser. 0 = desactive.
     famine: float = 600
+    # d358 : delai d'attente d'une tache humaine avant qu'une tache agent relancable
+    # lui cede la place (0 = jamais), et les types qu'on peut relancer sans rien perdre
+    cession: float = 15
+    relancables: frozenset = frozenset({"gradle", "build", "next-build", "tests", "lint",
+                                        "docker-build"})
 
     @classmethod
     def depuis_env(cls, env: Mapping = os.environ) -> "Config":
@@ -486,6 +510,10 @@ class Config:
                      and shutil.which("systemd-run") is not None),
             parallele=max(1, int(env.get("KVM_LOURD_PARALLELE", "1"))),
             famine=float(env.get("KVM_LOURD_FAMINE", "600")),
+            cession=float(env.get("KVM_LOURD_CESSION", "15")),
+            relancables=(frozenset(x.strip() for x in env["KVM_LOURD_RELANCABLES"].split(",")
+                                   if x.strip())
+                         if "KVM_LOURD_RELANCABLES" in env else cls.relancables),
         )
 
 
@@ -591,6 +619,18 @@ def _detaches(racine: Path, id_: str) -> bool:
     return False
 
 
+def _cede(cfg: Config, file: File | None, moi: Entree, debut: float, prochaine: float) -> bool:
+    """Toutes les ~2 s : une tache humaine attend-elle que moi lui cede la place ?
+    Toute erreur = non (la tache continue, comme avant d358)."""
+    if file is None or cfg.cession <= 0 or time.monotonic() < prochaine:
+        return False
+    try:
+        with file:
+            return doit_ceder(moi, file.purger(), time.time(), cfg.cession, cfg.relancables)
+    except Exception:   # noqa: BLE001
+        return False
+
+
 def duree(texte: str) -> float:
     """'2h', '30m', '90s', '90' -> secondes."""
     m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([smh]?)\s*", texte)
@@ -646,13 +686,34 @@ def run(cfg: Config, qui: str, type_nom: str | None, projet: str,
             file = File(cfg.etat)
             with file:
                 file.ecrire(moi)
-            code = attendre(cfg, file, moi, attente_max, recus)
-            if code is not None:
-                return code
         except Exception as err:   # noqa: BLE001 - fail-open : la file ne bloque jamais la commande
             avertir(f"file indisponible ({err!r}) : la commande passe sans attendre")
             journaliser(cfg, f"file indisponible : {err!r}")
-        return executer(cfg, moi, commande, recus)
+            file = None
+        while True:
+            if file is not None:
+                try:
+                    code = attendre(cfg, file, moi, attente_max, recus)
+                    if code is not None:
+                        return code
+                except Exception as err:   # noqa: BLE001
+                    avertir(f"file indisponible ({err!r}) : la commande passe sans attendre")
+                    journaliser(cfg, f"file indisponible : {err!r}")
+                    file = None
+            code = executer(cfg, moi, commande, recus, file)
+            if code != CEDE:
+                return code
+            # d358 : place cedee a une tache humaine ; meme rang, relance a son tour
+            moi.cede += 1
+            moi.etat = "attente"
+            try:
+                with file:
+                    file.ecrire(moi)
+            except Exception:   # noqa: BLE001
+                file = None
+            avertir("une tache lancee par Mariella attendait : celle-ci lui cede la place "
+                    "et se relancera toute seule apres elle (une seule fois)")
+            journaliser(cfg, f"cede {moi.projet}/{moi.type} a une tache humaine : {moi.commande[:120]}")
     finally:
         if file is not None:
             try:
@@ -698,6 +759,7 @@ def attendre(cfg: Config, file: File, moi: Entree, attente_max: float,
                     avertir(f"estimee a {lisible(moi.estimation)}, plus que le budget "
                             f"({lisible(cfg.budget)}) : elle passe seule")
                 moi.etat = "en_cours"
+                moi.demarre_le = time.time()
                 file.ecrire(moi)
                 return None
         maintenant = time.monotonic()
@@ -718,7 +780,11 @@ def attendre(cfg: Config, file: File, moi: Entree, attente_max: float,
         time.sleep(cfg.poll)
 
 
-def executer(cfg: Config, moi: Entree, commande: list[str], recus: list[int]) -> int:
+CEDE = -1000   # code interne : la tache a cede sa place a une tache humaine (d358)
+
+
+def executer(cfg: Config, moi: Entree, commande: list[str], recus: list[int],
+             file: File | None = None) -> int:
     scope = f"lourd-{moi.id}"
     if cfg.systemd:
         argv = ["systemd-run", "--scope", "--quiet", "--collect", f"--slice={cfg.slice}",
@@ -734,6 +800,8 @@ def executer(cfg: Config, moi: Entree, commande: list[str], recus: list[int]) ->
     limite = debut + duree_max(moi.type)
     depasse = False
     manque = False
+    cede = False
+    prochaine_cession = debut + 2
     # d297 : un navigateur est arrete EN ENTIER avant que le garde-fou memoire
     # (earlyoom, 5 %) ne tue ses pages une par une : un seul arret, un message clair
     plancher = (int(memoire_totale(cfg.meminfo) * float(os.environ.get(
@@ -757,11 +825,15 @@ def executer(cfg: Config, moi: Entree, commande: list[str], recus: list[int]) ->
             break
         except subprocess.TimeoutExpired:
             pic = max(pic, lire_cgroup(cfg.cgroup, moi.id, "memory.peak"))
-        if not (depasse or manque) and plancher and memoire_dispo(cfg.meminfo) < plancher:
+        if not (depasse or manque or cede) and plancher and memoire_dispo(cfg.meminfo) < plancher:
             manque = True
-        elif not (depasse or manque) and time.monotonic() >= limite:
+        elif not (depasse or manque or cede) and time.monotonic() >= limite:
             depasse = True
+        elif not (depasse or manque or cede) and _cede(cfg, file, moi, debut, prochaine_cession):
+            cede = True
         else:
+            if time.monotonic() >= prochaine_cession:
+                prochaine_cession = time.monotonic() + 2
             continue    # rien de neuf (ou deja arretee : on attend sa fin)
         if cfg.systemd:
             subprocess.run(["systemctl", "stop", f"{scope}.scope"], capture_output=True)
@@ -775,7 +847,7 @@ def executer(cfg: Config, moi: Entree, commande: list[str], recus: list[int]) ->
         # 24/10 : un build lance en tache detachee (`setsid nohup ... &`) survit au
         # bash enveloppe : sa place reste prise jusqu'a sa vraie fin (daemons exclus)
         fin_max = min(time.monotonic() + DETACHE_MAX, limite)
-        while not manque and _detaches(cfg.cgroup, moi.id) and time.monotonic() < fin_max:
+        while not (manque or cede) and _detaches(cfg.cgroup, moi.id) and time.monotonic() < fin_max:
             time.sleep(1)
             pic = max(pic, lire_cgroup(cfg.cgroup, moi.id, "memory.peak"))
             if plancher and memoire_dispo(cfg.meminfo) < plancher:
@@ -785,6 +857,8 @@ def executer(cfg: Config, moi: Entree, commande: list[str], recus: list[int]) ->
         # restes du scope (ex. daemon gradle) : hors comptabilite, on les arrete
         subprocess.run(["systemctl", "stop", f"{scope}.scope"], capture_output=True)
     code = 128 - code if code < 0 else code
+    if cede:
+        return CEDE   # ni historique (pic incomplet) ni bulle : elle va repartir
     if manque:
         code = 137
         avertir(f"memoire du serveur presque pleine : le navigateur de {moi.projet} est arrete "
