@@ -14,7 +14,7 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [345 commits]
+FIL ACTIF — t23 : guides de test automatiques (d100) [346 commits]
   fichiers recemment ecrits : README.md, sortie/d316-scenario-3.log, .claude/hooks/pt.py, sortie/d316-scenario-4.log, tests/scenario.sh, pyproject.toml
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
@@ -345,6 +345,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d315 : Mariella (tel, 30/11, carte Checker pret a essayer) : 'Je fais l'essai (Recommande)' + 'Ne repose pas ces questions' - essai du guide g1 su… (agent)
   d316 : Mariella (tel, 30/11, plan approuve) : commande './plantrack maj' - chaque projet se met a jour lui-meme depuis le dernier tag du depot Pla… (agent)
   d317 : d316 livre (30/11) : './plantrack update' dans un projet = il se met a jour lui-meme (dernier tag du depot officiel MDJLABS/plantrack sur l… (agent)
+  d318 : Mariella (tel, 30/11, carte ProRent) : 'Apres mon essai (Recommande)' + 'Ne repose pas ces questions' - ProRent recoit './plantrack update'… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
