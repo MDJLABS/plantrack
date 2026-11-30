@@ -1180,7 +1180,7 @@ CLI humaine : plantrack status | bugs | inbox | verify <id> | reject <id> -m ...
               plantrack checker [installer|aide|verifier [id]|corrige <scenario> <point>|etat]   guides de test (un fichier .json par guide)
               plantrack guide-resultat   recoit sur stdin le verdict d'un guide web (jeton), appele par la route bcc
               plantrack init  installation vendoree (tous agents, + hooks git post-commit et pre-commit d'office)
-              uvx plantrack@latest update   mise a jour d'une installation existante
+              plantrack update   met a jour PlanTrack et le Checker de ce projet (dernier tag du depot local, sinon PyPI), commit fait (d316)
               plantrack doctor [--all]   verifie l'installation et l'usage reel | plantrack stats   usage sur 14 jours
               plantrack ronde   met le coeur du projet a niveau (lancee seule a l'ouverture, toutes les 4 h au plus)
               plantrack bilan [--all [--rattraper]] [--jours N]   ce qui a avance, ce qui attend ton avis (--rattraper : ronde des depots en retard)
@@ -2904,10 +2904,47 @@ def lancer_ronde():
 COMMIT_RONDE = "chore(plantrack): coeur mis a jour par la ronde"
 
 
-def cmd_ronde():
-    """Remet le coeur du projet a niveau depuis PyPI (`uvx plantrack@latest update`) et
-    commite uniquement les fichiers que l'update a touches — jamais le travail en cours.
-    Le diagnostic, lui, est deja affiche a chaque ouverture (hook-context)."""
+COMMIT_MAJ = "chore(plantrack): mise a jour vers "
+
+
+def source_locale():
+    """d316 : le depot source de PlanTrack sur la machine (PLANTRACK_SOURCE, sinon le registre
+    de la flotte) et son dernier tag publie. PyPI peut rester en retard (d127) : la source
+    locale porte la derniere version. (None, None) si rien de fiable."""
+    env = os.environ.get("PLANTRACK_SOURCE")
+    for r in ([env] if env else registered_roots()):
+        p = os.path.join(r, "pyproject.toml")
+        try:
+            if not os.path.isdir(os.path.join(r, ".git")) or 'name = "plantrack"' not in open(p, encoding="utf-8").read():
+                continue
+        except OSError:
+            continue
+        t = subprocess.run(["git", "-C", r, "tag", "--list", "v*", "--sort=-v:refname"],
+                           capture_output=True, text=True)
+        tags = t.stdout.split()
+        if tags:
+            return r, tags[0]
+    return None, None
+
+
+def extraire_tag(src, tag, dest):
+    """Copie .claude/hooks tel qu'au tag (jamais le travail en cours du depot source)."""
+    import io, tarfile
+    a = subprocess.run(["git", "-C", src, "archive", "--format=tar", tag, ".claude/hooks"],
+                       capture_output=True, timeout=120)
+    if a.returncode:
+        raise OSError(a.stderr.decode(errors="replace").strip()[-200:])
+    with tarfile.open(fileobj=io.BytesIO(a.stdout)) as tf:
+        # filter="data" (3.12 et correctifs 3.8.17+) ; avant, l'archive vient de notre propre depot
+        tf.extractall(dest, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+    return os.path.join(dest, ".claude", "hooks", "pt.py")
+
+
+def maj_coeur(message, qui):
+    """Remet le coeur du projet (pt.py + moteur du Checker) a niveau et commite uniquement
+    les fichiers que la mise a jour a touches — jamais le travail en cours. Source : le
+    dernier tag du depot PlanTrack local (d316), sinon PyPI (`uvx plantrack@latest update`).
+    Rend (fichiers commites, version) ; None si rien n'a pu se faire (message deja affiche)."""
     def sales():
         git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True,
                                          check=True).stdout.split()
@@ -2918,10 +2955,10 @@ def cmd_ronde():
             return None
     pyproject = os.path.join(ROOT, "pyproject.toml")
     if os.path.exists(pyproject) and 'name = "plantrack"' in open(pyproject, encoding="utf-8").read():
-        return print("ronde : depot source de PlanTrack, pas de mise a jour depuis PyPI")
+        return print(f"{qui} : depot source de PlanTrack, pas de mise a jour")
     avant = sales()
     if avant is None:
-        return print("ronde : pas de git exploitable")
+        return print(f"{qui} : pas de git exploitable")
     # un pt.py jamais commite (.claude non suivi, Myview) n'est pas modifie a la main :
     # seul un pt.py SUIVI et modifie l'est
     suivi = subprocess.run(["git", "ls-files", "--error-unmatch", ".claude/hooks/pt.py"], cwd=ROOT,
@@ -2931,24 +2968,58 @@ def cmd_ronde():
     si_publie = suivi and ".claude/hooks/pt.py" in avant
     if si_publie:
         avant.discard(".claude/hooks/pt.py")
-    # --refresh-package : sans lui, uv peut resservir une version en cache, plus vieille que
-    # la derniere publiee (b24 : v1.9.28 sans protection du guide, 28/10 19h25)
+    opt = ["update", *(["--si-publie"] if si_publie else [])]
+    src, tag = source_locale()
+    tmp = tempfile.mkdtemp(prefix="plantrack-maj-") if src else None
     try:
-        p = subprocess.run(["uvx", "--refresh-package", "plantrack", "plantrack@latest", "update", *(["--si-publie"] if si_publie else [])],
-                           cwd=ROOT, capture_output=True, text=True, timeout=300)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return print(f"ronde : update impossible ({e})")
+        if src:
+            cmd = [sys.executable, extraire_tag(src, tag, tmp), *opt]
+        else:
+            # --refresh-package : sans lui, uv peut resservir une version en cache, plus vieille
+            # que la derniere publiee (b24 : v1.9.28 sans protection du guide, 28/10 19h25)
+            cmd, tag = ["uvx", "--refresh-package", "plantrack", "plantrack@latest", *opt], "PyPI"
+        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "CLAUDE_PROJECT_DIR": ROOT})
+    except (OSError, subprocess.SubprocessError) as e:
+        return print(f"{qui} : mise a jour impossible ({e})")
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
     if p.returncode:
-        return print(f"ronde : update en echec : {p.stderr.strip()[-300:]}")
+        return print(f"{qui} : mise a jour en echec : {(p.stderr or p.stdout).strip()[-300:]}")
     nouveaux = sorted((sales() or set()) - avant)
     if not nouveaux:
-        return print("ronde : coeur deja a jour")
+        return [], tag
     git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
     if git("add", "--", *nouveaux).returncode or git(
-            "commit", "-q", "-m", COMMIT_RONDE, "--", *nouveaux).returncode:
+            "commit", "-q", "-m", message.replace("{tag}", tag), "--", *nouveaux).returncode:
         git("reset", "-q", "--", *nouveaux)
-        return print(f"ronde : coeur mis a jour, commit refuse : {' '.join(nouveaux)}")
-    print(f"ronde : coeur mis a jour et commite ({len(nouveaux)} fichier(s))")
+        return print(f"{qui} : coeur mis a jour, commit refuse : {' '.join(nouveaux)}")
+    return nouveaux, tag
+
+
+def cmd_ronde():
+    """La ronde (a l'ouverture, toutes les 4 h au plus) passe par la meme mise a jour que
+    `./plantrack update`. Le diagnostic, lui, est deja affiche a chaque ouverture (hook-context)."""
+    r = maj_coeur(COMMIT_RONDE, "ronde")
+    if r is None:
+        return
+    if not r[0]:
+        return print("ronde : coeur deja a jour")
+    print(f"ronde : coeur mis a jour et commite ({len(r[0])} fichier(s))")
+
+
+def cmd_maj():
+    """d316 : `./plantrack update` - le projet met lui-meme a jour son PlanTrack et son Checker."""
+    r = maj_coeur(COMMIT_MAJ + "{tag}", "update")
+    if r is None:
+        sys.exit(1)
+    nouveaux, tag = r
+    if not nouveaux:
+        return print(f"PlanTrack deja a jour ({tag}).")
+    checker = any("/guide/moteur/" in f or f.startswith("lib/guide/moteur/") for f in nouveaux)
+    print(f"PlanTrack mis a jour vers {tag} ({len(nouveaux)} fichier(s)"
+          + (", Checker compris" if checker else "") + "), commit fait.")
 
 
 def hook_commit():
@@ -3995,8 +4066,7 @@ def cmd_update(args):
     commande, puis rejoue init — toutes les etapes savent se mettre a niveau."""
     src, dst = os.path.abspath(__file__), os.path.abspath(os.path.join(ROOT, ".claude", "hooks", "pt.py"))
     if dst == src:
-        sys.exit("[PlanTrack] la copie installee ne peut pas se mettre a jour seule — "
-                 "lance `uvx plantrack@latest update`.")
+        return cmd_maj()  # d316 : `./plantrack update` dans un projet = il se met a jour lui-meme
     if not os.path.exists(dst):
         sys.exit("[PlanTrack] aucune installation ici — lance `plantrack init`.")
     if "--si-publie" in args:
@@ -4109,7 +4179,7 @@ def travail_depuis(ts):
         return True
     if r.returncode:
         return True
-    return any(s != COMMIT_RONDE for s in r.stdout.splitlines())
+    return any(s != COMMIT_RONDE and not s.startswith(COMMIT_MAJ) for s in r.stdout.splitlines())
 
 
 def usage_gap(days=USAGE_DAYS):

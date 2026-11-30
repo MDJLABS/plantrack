@@ -454,8 +454,9 @@ cmp -s "$PT" "$TMP8/.claude/hooks/pt.py" \
 out=$(CLAUDE_PROJECT_DIR="$TMP8" python3 "$PT" update 2>&1)
 check "update idempotent" "pt.py deja a jour" "$out"
 out=$(CLAUDE_PROJECT_DIR="$TMP8" python3 "$TMP8/.claude/hooks/pt.py" update 2>&1); rc=$?
-check_exit "la copie installee ne se met pas a jour seule" 1 "$rc"
-check "et renvoie vers uvx" "uvx plantrack@latest update" "$out"
+# d316 : la copie installee se met a jour elle-meme ; sans git, elle refuse proprement
+check_exit "la copie installee sans git : refus" 1 "$rc"
+check "et dit pourquoi" "pas de git exploitable" "$out"
 check_not "update : un depot sans guide de test n en recoit pas" "guide de test" "$out$(ls "$TMP8")"
 # d34 : le moteur du guide de test suit PlanTrack ; les scenarios du site ne bougent pas
 mkdir -p "$TMP8/src/lib/guide"
@@ -1419,6 +1420,28 @@ check_not "ronde : pas de ronde dans /tmp" "lancee" "$(cat "$D/.plantrack/ronde.
 for i in 1 2; do echo '{}' | TMPDIR="$R/bin" PATH="$R/bin:$PATH" CLAUDE_PROJECT_DIR="$D" python3 "$PT" hook-context >/dev/null 2>&1; done
 check "ronde : lancee a l'ouverture, une seule fois en 4 h" "1" "$(grep -c lancee "$D/.plantrack/ronde.log")"
 sleep 1
+
+# d316 : `./plantrack update` dans un projet = il se met a jour lui-meme, depuis le DERNIER
+# TAG du depot source local (jamais son travail en cours), Checker compris, commit fait
+S="$R/source"; mkdir -p "$S/.claude"; cp -r "$(dirname "$PT")" "$S/.claude/hooks"
+printf '[project]\nname = "plantrack"\n' > "$S/pyproject.toml"
+git -C "$S" init -q && git -C "$S" add -A && git -C "$S" -c user.name=t -c user.email=t@t commit -qm src && git -C "$S" tag v9.9.9
+echo "# travail en cours de la source" >> "$S/.claude/hooks/pt.py"
+P="$R/projet"; git init -q "$P" && CLAUDE_PROJECT_DIR="$P" python3 "$PT" init >/dev/null 2>&1
+git -C "$P" add -A && git -C "$P" commit -qm init
+echo "# ancienne version" >> "$P/.claude/hooks/pt.py" && git -C "$P" commit -qam vieux
+echo travail > "$P/en-cours.txt"
+U() { (cd "$P" && PLANTRACK_SOURCE="$1" PATH="$R/bin:$PATH" CLAUDE_PROJECT_DIR="$P" python3 "$P/.claude/hooks/pt.py" update 2>&1); }
+out=$(U "$S")
+check "update : annonce la version" "mis a jour vers v9.9.9" "$out"
+check "update : pt.py du tag installe" "OK" "$(git -C "$S" show v9.9.9:.claude/hooks/pt.py | cmp -s - "$P/.claude/hooks/pt.py" && echo OK)"
+check_not "update : jamais le travail en cours de la source" "travail en cours de la source" "$(cat "$P/.claude/hooks/pt.py")"
+check "update : commit fait" "mise a jour vers v9.9.9" "$(git -C "$P" log -1 --format=%s)"
+check "update : travail du projet non embarque" "?? en-cours.txt" "$(git -C "$P" status --porcelain)"
+check "update : deja a jour" "deja a jour (v9.9.9)" "$(U "$S")"
+echo "# ancienne version" >> "$P/.claude/hooks/pt.py" && git -C "$P" commit -qam vieux2
+check "update : sans source locale, repli PyPI" "--refresh-package plantrack plantrack@latest update" "$(U "$R/absente" >/dev/null; cat "$R/args")"
+check "update : dans le depot source, rien" "depot source" "$(cd "$S" && CLAUDE_PROJECT_DIR="$S" python3 "$S/.claude/hooks/pt.py" update 2>&1)"
 
 # Bilan de la semaine (d37) : des nombres seulement, un depot calme se tait
 B() { CLAUDE_PROJECT_DIR="$D" python3 "$PT" "$@" 2>/dev/null; }

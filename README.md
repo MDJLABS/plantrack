@@ -40,9 +40,14 @@ sans option à connaître — même s'ils sont plusieurs.
 Pour mettre à jour une installation existante :
 
 ```bash
-uvx plantrack@latest update      # remplace le moteur, remet tout à niveau,
-                                 # ne touche jamais au carnet ni à tes fichiers
+./plantrack update               # depuis le projet : PlanTrack et le Checker passent à la
+                                 # dernière version, puis un commit des seuls fichiers touchés
+uvx plantrack@latest update      # même chose depuis PyPI ; ni l'un ni l'autre ne touche
+                                 # au carnet ni à tes fichiers
 ```
+
+`./plantrack update` prend le dernier tag du dépôt PlanTrack de la machine (cherché dans le
+registre de la flotte, ou `PLANTRACK_SOURCE`), jamais le travail en cours ; sans lui, il passe par PyPI.
 
 ## Comment ça marche, tout simplement
 
