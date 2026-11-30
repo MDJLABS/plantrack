@@ -3179,3 +3179,30 @@
 {"ts": "2026-11-30T00:25:58+00:00", "kind": "commit", "sha": "422965a", "ctype": "test", "thread": "t23"}
 {"ts": "2026-11-30T00:26:27+00:00", "kind": "bug_status", "id": "b58", "status": "to_verify"}
 {"ts": "2026-11-30T00:26:27+00:00", "kind": "bug_status", "id": "b59", "status": "to_verify"}
+{"ts": "2026-11-30T00:26:32+00:00", "kind": "commit", "sha": "b07c4d8", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-30T00:26:38+00:00", "kind": "question", "id": "q42", "text": "Essai du guide g1 (Checker reprenable + captures, d314) sur ProRent : verdicts de Mariella attendus par le Checker ; ensuite mettre ProRent a jour avec la correction b59 (e886735) et lui faire verifier Recommencer."}
+{"ts": "2026-11-30T04:02:15+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-typed-turing.md", "thread": "t23"}
+{"ts": "2026-11-30T06:46:21+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-typed-turing.md", "thread": "t23"}
+{"ts": "2026-11-30T06:47:24+00:00", "kind": "decision", "id": "d316", "text": "Mariella (tel, 30/11, plan approuve) : commande './plantrack maj' - chaque projet se met a jour lui-meme depuis le dernier tag du depot PlanTrack local (git archive), PyPI en repli ; pt.py + Checker (sync_guide), commit cible des seuls fichiers touches ; la ronde utilise la meme fonction ; ProRent seulement apres le verdict de l'essai g1 (q42).", "par": "agent"}
+{"ts": "2026-11-30T06:48:20+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-30T06:49:31+00:00", "kind": "question", "id": "q43", "text": "Lecture de tests/scenario.sh pour placer le test de la mise a jour (sans danger)", "carte": "15178"}
+{"ts": "2026-11-30T06:49:38+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-30T06:49:42+00:00", "kind": "answer", "id": "q43", "text": "téléphone : autorisé", "canal": "téléphone : autorisé"}
+{"ts": "2026-11-30T06:49:56+00:00", "kind": "file_touched", "text": "tests/scenario.sh", "thread": "t23"}
+{"ts": "2026-11-30T06:50:09+00:00", "kind": "file_touched", "text": "sortie/d316-scenario.log", "thread": "t23"}
+{"ts": "2026-11-30T06:50:52+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-30T06:53:26+00:00", "kind": "file_touched", "text": "tests/scenario.sh", "thread": "t23"}
+{"ts": "2026-11-30T06:56:02+00:00", "kind": "file_touched", "text": "sortie/d316-scenario-2.log", "thread": "t23"}
+{"ts": "2026-11-30T06:56:19+00:00", "kind": "file_touched", "text": "README.md", "thread": "t23"}
+{"ts": "2026-11-30T06:56:24+00:00", "kind": "commit", "sha": "e312063", "ctype": "feat", "thread": "t23"}
+{"ts": "2026-11-30T06:56:25+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
+{"ts": "2026-11-30T06:58:47+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-30T07:01:37+00:00", "kind": "file_touched", "text": "sortie/d316-scenario-3.log", "thread": "t23"}
+{"ts": "2026-11-30T07:01:47+00:00", "kind": "commit", "sha": "26202a6", "ctype": "fix", "thread": "t23"}
+{"ts": "2026-11-30T07:03:32+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
+{"ts": "2026-11-30T07:04:00+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-30T07:06:45+00:00", "kind": "file_touched", "text": "sortie/d316-scenario-4.log", "thread": "t23"}
+{"ts": "2026-11-30T07:06:45+00:00", "kind": "file_touched", "text": "tests/scenario.sh", "thread": "t23"}
+{"ts": "2026-11-30T07:06:53+00:00", "kind": "commit", "sha": "7644b43", "ctype": "fix", "thread": "t23"}
+{"ts": "2026-11-30T07:10:00+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
+{"ts": "2026-11-30T07:10:12+00:00", "kind": "decision", "id": "d317", "text": "d316 livre (30/11) : './plantrack update' dans un projet = il se met a jour lui-meme (dernier tag du depot officiel MDJLABS/plantrack sur la machine, PyPI en repli), Checker compris, commit des seuls fichiers touches ; la ronde passe par la meme fonction. Nom 'update' choisi par Mariella (tel : commandes classiques Linux) au lieu de 'maj'. v1.9.61-1.9.63 sur GitHub (d127) ; revue de securite : source limitee au depot relie au GitHub officiel ; correctif --si-publie passe a init (bcc bloque). Toute la flotte a jour sauf ProRent (apres l'essai g1, q42).", "par": "agent"}

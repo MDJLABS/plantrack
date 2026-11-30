@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [341 commits]
-  fichiers recemment ecrits : sortie/b58-scenario.log, .claude/hooks/plantrack_guide/moteur/guide-actions.ts, .claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx, tests/guide/capture.test.ts, tests/scenario.sh, sortie/b58-scenario-2.log
+FIL ACTIF — t23 : guides de test automatiques (d100) [345 commits]
+  fichiers recemment ecrits : README.md, sortie/d316-scenario-3.log, .claude/hooks/pt.py, sortie/d316-scenario-4.log, tests/scenario.sh, pyproject.toml
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -343,6 +343,8 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d313 : Mariella (tel, 29/11 soir, plan approuve apres relance auto) : rien a faire, veille silencieuse jusqu'au bilan de dimanche (d23, d312) ; b5… (agent)
   d314 : Mariella (tel 29/11 23h23, plan approuve 30/11) : Checker enregistre par etape et reprenable partout - fusion des verdicts telephone/ordina… (agent)
   d315 : Mariella (tel, 30/11, carte Checker pret a essayer) : 'Je fais l'essai (Recommande)' + 'Ne repose pas ces questions' - essai du guide g1 su… (agent)
+  d316 : Mariella (tel, 30/11, plan approuve) : commande './plantrack maj' - chaque projet se met a jour lui-meme depuis le dernier tag du depot Pla… (agent)
+  d317 : d316 livre (30/11) : './plantrack update' dans un projet = il se met a jour lui-meme (dernier tag du depot officiel MDJLABS/plantrack sur l… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
@@ -366,6 +368,9 @@ Pieges connus :
   pg34 : Le serveur a 4 vCPU (nproc), pas 2 : l'alerte de saturation (seuil 3.00 'sur 2 …
   pg35 : MiamBoost : 'supabase start' redescend TOUTE la pile si supabase_studio_miamboo…
   pg36 : demander.ts refuse un objet JSON seul (log 'il faut au moins une question') : t…
+
+Questions en attente (reponds via !answer qN ...) :
+  q42 : Essai du guide g1 (Checker reprenable + captures, d314) sur ProRent : verdicts …
 
 Guide Checker : reprendre partout et joindre une captur…: 7 etapes sans verdict (s1, s2, s3, s4, s5, s6, s7)
 ```
