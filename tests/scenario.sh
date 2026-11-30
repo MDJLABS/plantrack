@@ -1645,6 +1645,8 @@ FAUX
 chmod +x "$SB/systemctl"
 printf 'a.service\nb.service\ngarde g.service\n' > "$SR/.plantrack/souffle.conf"
 echo "$SR" > "$TMP/souffle-reg"
+printf 'a.service\nb.service\ng.service\nok.service\n' > "$TMP/souffle-autorises"; chmod 644 "$TMP/souffle-autorises"
+export PLANTRACK_REVEILS_AUTORISES="$TMP/souffle-autorises"
 bat() { echo '{}' | CLAUDE_PROJECT_DIR="$SR" PLANTRACK_ORCHESTRE="$TMP/souffle-orch-absent" SOUFFLE_SYSTEMCTL="${SC:-$SB/systemctl}" python3 "$PT" hook-prompt; }
 resp() { CLAUDE_PROJECT_DIR="$SR" PLANTRACK_REGISTRY="$TMP/souffle-reg" SOUFFLE_SYSTEMCTL="$SB/systemctl" python3 "$PT" respirer "$@"; }
 attend() { for _ in $(seq 20); do grep -q "$1" "$SL" 2>/dev/null && return; sleep 0.25; done; }
@@ -1702,6 +1704,16 @@ SC_ECHEC=1 bat; check_exit "respiration 9 : systemctl en echec, hook code 0" 0 "
 touch -d '2 hours ago' "$SR/.plantrack/battement"
 SC=/inexistant/systemctl bat; check_exit "respiration 9 : systemctl introuvable, hook code 0" 0 "$?"
 check "respiration 9 : l'erreur est tracee" "battre" "$(cat "$SR/.plantrack/incidents.log" 2>/dev/null)"
+# 10. b1 (CAP-Arret) : un service hors de la liste blanche root n'est ni demarre ni arrete
+printf 'a.service\nsshd.service\n' > "$SR/.plantrack/souffle.conf"; rm -f "$SR/.plantrack/battement"; : > "$SL"
+bat; attend start
+check_not "respiration 10 : service hors liste blanche jamais demarre" "sshd" "$(appels)"
+touch -d '2 hours ago' "$SR/.plantrack/battement"; printf 'a.service\nsshd.service\n' > "$SA"; : > "$SL"
+resp; out=$(cat "$SL")
+check "respiration 10 : service autorise arrete" "stop -- a.service" "$out"
+check_not "respiration 10 : service hors liste blanche jamais arrete" "stop -- sshd" "$out"
+printf 'a.service\nb.service\ngarde g.service\n' > "$SR/.plantrack/souffle.conf"
+unset PLANTRACK_REVEILS_AUTORISES
 
 # q4 : deux sessions sur le meme bug — la seconde est arretee
 TMPS=$(mktemp -d)
@@ -2015,7 +2027,7 @@ O2() { env -u ORCH_ORANGE_DISPO PLANTRACK_REVEILS_AUTORISES="$TO/autorises" PLAN
   PLANTRACK_REGISTRY="$TO/reg2" ORCH_CALME=0 ORCH_PAS=0 ORCH_ALERTE=true SOUFFLE_SYSTEMCTL="$TO/sc2" \
   ORCH_DOCKER="$TO/dk2" python3 "$PT" "$@"; }
 PJ="$TO/pj"; mkdir -p "$PJ/.plantrack"; echo "x.service" > "$PJ/.plantrack/souffle.conf"
-bat2() { rm -f "$PJ/.plantrack/battement"; echo '{}' | env -u ORCH_ORANGE_DISPO CLAUDE_PROJECT_DIR="$PJ" PLANTRACK_ORCHESTRE="$OD2" \
+bat2() { rm -f "$PJ/.plantrack/battement"; echo '{}' | env -u ORCH_ORANGE_DISPO CLAUDE_PROJECT_DIR="$PJ"  PLANTRACK_REVEILS_AUTORISES="$TO/autorises" PLANTRACK_ORCHESTRE="$OD2" \
   SOUFFLE_SYSTEMCTL="$TO/sc2" python3 "$PT" hook-prompt; }
 attend2() { for _ in $(seq 20); do grep -q "$1" "$TO/sc2.log" 2>/dev/null && return; sleep 0.25; done; }
 jnl() { cat "$OD2/journal.log" 2>/dev/null; }

@@ -1244,6 +1244,7 @@ def battre(racine):
         reveil, _ = souffle(racine)
         if not os.path.exists(souffle_conf(racine)):
             return False
+        reveil = [s for s in reveil if orch_reveil_autorise(s)]
         bat = os.path.join(racine, ".plantrack", "battement")
         try:
             vieux = time.time() - os.path.getmtime(bat) > SOUFFLE_DELAI
@@ -1319,6 +1320,8 @@ def souffle_etat(racine, maintenant):
     qui sont actifs, et l'age de son battement en s (-1 si absent). Commun a la ronde
     d'expiration et au menage d'urgence de l'orchestre."""
     reveil, garde = souffle(racine)
+    # b1 (CAP-Arret) : souffle.conf est au proprietaire du projet ; root n'arrete que la liste blanche
+    reveil = [s for s in reveil if orch_reveil_autorise(s)]
     actifs = [s for s in reveil + garde if systemctl(["is-active", "--", s]) == "active"]
     try:
         age = int(maintenant - os.path.getmtime(os.path.join(racine, ".plantrack", "battement")))
