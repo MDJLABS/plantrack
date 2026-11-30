@@ -2912,6 +2912,7 @@ def source_locale():
     de la flotte) et son dernier tag publie. PyPI peut rester en retard (d127) : la source
     locale porte la derniere version. (None, None) si rien de fiable."""
     env = os.environ.get("PLANTRACK_SOURCE")
+    meilleur = (None, None, ())
     for r in ([env] if env else registered_roots()):
         p = os.path.join(r, "pyproject.toml")
         try:
@@ -2919,12 +2920,20 @@ def source_locale():
                 continue
         except OSError:
             continue
+        # le registre liste tous les depots de la machine : seul celui relie au depot
+        # officiel sert de source (un depot qui se dirait « plantrack » ne suffit pas)
+        if not env:
+            o = subprocess.run(["git", "-C", r, "remote", "get-url", "origin"], capture_output=True, text=True)
+            if not re.search(r"github\.com[:/]MDJLABS/plantrack(\.git)?/?$", o.stdout.strip()):
+                continue
         t = subprocess.run(["git", "-C", r, "tag", "--list", "v*", "--sort=-v:refname"],
                            capture_output=True, text=True)
-        tags = t.stdout.split()
-        if tags:
-            return r, tags[0]
-    return None, None
+        for tag in t.stdout.split():
+            v = tuple(int(x) for x in re.findall(r"\d+", tag))
+            if v > meilleur[2]:
+                meilleur = (r, tag, v)
+            break
+    return meilleur[0], meilleur[1]
 
 
 def extraire_tag(src, tag, dest):
