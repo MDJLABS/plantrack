@@ -3119,3 +3119,63 @@
 {"ts": "2026-11-29T19:06:00+00:00", "kind": "commit", "sha": "9ad8f15", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-11-29T19:15:29+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-crispy-hopper.md", "thread": "t23"}
 {"ts": "2026-11-29T19:25:14+00:00", "kind": "decision", "id": "d313", "text": "Mariella (tel, 29/11 soir, plan approuve apres relance auto) : rien a faire, veille silencieuse jusqu'au bilan de dimanche (d23, d312) ; b56/b57 en attente de son verdict", "par": "agent"}
+{"ts": "2026-11-29T19:25:15+00:00", "kind": "commit", "sha": "9739342", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-29T19:34:31+00:00", "kind": "file_touched", "text": "sortie/carte-veille-1129d.json", "thread": "t23"}
+{"ts": "2026-11-29T19:34:31+00:00", "kind": "file_touched", "text": "sortie/carte-veille-1129d.log", "thread": "t23"}
+{"ts": "2026-11-29T23:24:07+00:00", "kind": "commit", "sha": "12ee2fd", "ctype": "fix", "thread": "t23"}
+{"ts": "2026-11-29T23:26:43+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-distributed-lampson.md", "thread": "t23"}
+{"ts": "2026-11-29T23:27:56+00:00", "kind": "decision", "id": "d314", "text": "Mariella (tel 29/11 23h23, plan approuve 30/11) : Checker enregistre par etape et reprenable partout - fusion des verdicts telephone/ordinateur POINT PAR POINT sur la date (la reponse la plus recente gagne), remplace la regle d138 'le plus de verdicts gagne' ; bandeau 'tu en es au point N sur M' a la reouverture ; capture d'ecran jointe a un Non/Bloquant (fichier ou coller, 3 max par point, reduite cote navigateur, stockee dans .planning/guides-captures/ du site, chemin transmis a la session).", "par": "agent"}
+{"ts": "2026-11-29T23:28:36+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/guide-etat.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:29:00+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/guide-progress.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:29:18+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/guide-progress.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:30:29+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-11-29T23:31:33+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/guide-capture.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:32:53+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-29T23:32:55+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-29T23:32:58+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-29T23:33:03+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-29T23:33:07+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-29T23:33:14+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-29T23:33:29+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-29T23:33:40+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-29T23:33:49+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/guide-progress.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:33:49+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-29T23:34:05+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/guide-actions.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:34:12+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/guide-actions.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:34:45+00:00", "kind": "file_touched", "text": "tests/guide/capture.test.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:38:41+00:00", "kind": "file_touched", "text": "sortie/d314-scenario.log", "thread": "t23"}
+{"ts": "2026-11-29T23:38:55+00:00", "kind": "commit", "sha": "e95123e", "ctype": "feat", "thread": "t23"}
+{"ts": "2026-11-29T23:39:28+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/guide-actions.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:39:30+00:00", "kind": "file_touched", "text": "tests/guide/capture.test.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:39:45+00:00", "kind": "file_touched", "text": "tests/guide/capture.test.ts", "thread": "t23"}
+{"ts": "2026-11-29T23:39:50+00:00", "kind": "commit", "sha": "37a305d", "ctype": "fix", "thread": "t23"}
+{"ts": "2026-11-30T00:03:31+00:00", "kind": "bug", "id": "b58", "text": "tests/scenario.sh : 2 echecs orchestre (pause : la session sans commande gelable n'est pas choisie ; plus de pause a 0 processus geles) constates le 30/11 pendant d314, sans lien avec le Checker - journal sortie/d314-scenario.log lignes 716-725", "thread": "t23", "severity": "normal", "par": "agent"}
+{"ts": "2026-11-30T00:03:36+00:00", "kind": "commit", "sha": "48ae9a8", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-30T00:03:41+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
+{"ts": "2026-11-30T00:04:28+00:00", "kind": "testcheck", "enabled": true}
+{"ts": "2026-11-30T00:04:31+00:00", "kind": "guide", "id": "g1", "text": "Checker : reprendre partout et joindre une capture (d314)"}
+{"ts": "2026-11-30T00:04:39+00:00", "kind": "step", "id": "s1", "guide": "g1", "text": "Sur l'ordinateur, ouvre le guide « Prospection par propriétaire » de ProRent, réponds Oui aux 2 premiers points, puis ferme le guide", "attendu": "Les 2 réponses sont prises, le guide se ferme"}
+{"ts": "2026-11-30T00:04:39+00:00", "kind": "step", "id": "s2", "guide": "g1", "text": "Sur le téléphone, ouvre le même guide", "attendu": "Une ligne en haut dit « Tu en es au point 3 sur ... - 2 faits, dernier le ... » et le guide s'ouvre sur le point 3"}
+{"ts": "2026-11-30T00:04:40+00:00", "kind": "step", "id": "s3", "guide": "g1", "text": "Sur le téléphone, réponds Non au point 3, puis touche « Ajouter une capture » et choisis une capture d'écran ou une photo", "attendu": "Une petite vignette de l'image apparaît sous la remarque, avec une croix"}
+{"ts": "2026-11-30T00:04:40+00:00", "kind": "step", "id": "s4", "guide": "g1", "text": "Touche la croix de la vignette, puis ajoute à nouveau une capture", "attendu": "La vignette disparaît, puis la nouvelle apparaît"}
+{"ts": "2026-11-30T00:04:40+00:00", "kind": "step", "id": "s5", "guide": "g1", "text": "Écris une courte remarque et touche Valider", "attendu": "Le guide passe au point 4 ; la session ProRent reçoit ton message avec la capture"}
+{"ts": "2026-11-30T00:04:40+00:00", "kind": "step", "id": "s6", "guide": "g1", "text": "Rouvre le guide sur l'ordinateur", "attendu": "Tes réponses du téléphone sont là, la ligne dit « Tu en es au point 4 »"}
+{"ts": "2026-11-30T00:04:41+00:00", "kind": "step", "id": "s7", "guide": "g1", "text": "Sur l'ordinateur, au point 4 réponds Bloquant puis colle une capture (Ctrl+V) dans la remarque", "attendu": "La vignette de la capture collée apparaît"}
+{"ts": "2026-11-30T00:15:52+00:00", "kind": "bug", "id": "b59", "text": "Checker : « Recommencer depuis le début » n'efface que l'appareil ; au rechargement, la fusion avec le serveur (d314, et deja d138 avant) remet les anciennes reponses du serveur. A traiter : effacer aussi cote serveur ou marquer une date de remise a zero.", "thread": "t23", "severity": "normal", "par": "agent"}
+{"ts": "2026-11-30T00:15:53+00:00", "kind": "guide_jeton", "id": "8590e4d1db410a84a59d5ef763c8db748d588607739002e47154bd561bc8bc52", "guide": "g1", "hash": "8590e4d1db410a84a59d5ef763c8db748d588607739002e47154bd561bc8bc52"}
+{"ts": "2026-11-30T00:16:53+00:00", "kind": "precommit_block"}
+{"ts": "2026-11-30T00:19:07+00:00", "kind": "file_touched", "text": "sortie/carte-d314-fin.json", "thread": "t23"}
+{"ts": "2026-11-30T00:19:37+00:00", "kind": "file_touched", "text": "sortie/b58-scenario.log", "thread": "t23"}
+{"ts": "2026-11-30T00:20:15+00:00", "kind": "attempt", "id": "a85", "bug": "b58", "hypothesis": "Test perime par d308 : la section 8 de scenario.sh simule le rouge par une memoire a 3 % (memoire 500000), ce qui declenche le plafond d308 (memoire pleine -> pause meme sans commande gelable, voulu). Le test doit simuler un rouge par le processeur (PSI cpu avg60 90) avec la memoire normale ; le code ne change pas.", "session": "47934d57-8610-4ffe-93a3-ac6f7a81324d", "actor": "claude-code"}
+{"ts": "2026-11-30T00:21:39+00:00", "kind": "decision", "id": "d315", "text": "Mariella (tel, 30/11, carte Checker pret a essayer) : 'Je fais l'essai (Recommande)' + 'Ne repose pas ces questions' - essai du guide g1 sur ProRent, verdicts par le Checker ; b59 reste a traiter sans carte.", "par": "agent"}
+{"ts": "2026-11-30T00:22:11+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/guide-actions.ts", "thread": "t23"}
+{"ts": "2026-11-30T00:22:12+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-30T00:22:14+00:00", "kind": "file_touched", "text": ".claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx", "thread": "t23"}
+{"ts": "2026-11-30T00:22:28+00:00", "kind": "file_touched", "text": "tests/guide/capture.test.ts", "thread": "t23"}
+{"ts": "2026-11-30T00:22:42+00:00", "kind": "commit", "sha": "e886735", "ctype": "fix", "thread": "t23"}
+{"ts": "2026-11-30T00:22:43+00:00", "kind": "attempt", "id": "a86", "bug": "b59", "hypothesis": "Nouvelle action serveur recommencerGuide : vide les verdicts et fini du registre (garde corriges) ; le menu Recommencer l'appelle en plus d'effacer l'appareil. Test ajoute dans capture.test.ts.", "session": "47934d57-8610-4ffe-93a3-ac6f7a81324d", "actor": "claude-code"}
+{"ts": "2026-11-30T00:22:53+00:00", "kind": "file_touched", "text": "tests/scenario.sh", "thread": "t23"}
+{"ts": "2026-11-30T00:22:58+00:00", "kind": "file_touched", "text": "sortie/b58-scenario-2.log", "thread": "t23"}
+{"ts": "2026-11-30T00:25:58+00:00", "kind": "commit", "sha": "422965a", "ctype": "test", "thread": "t23"}
+{"ts": "2026-11-30T00:26:27+00:00", "kind": "bug_status", "id": "b58", "status": "to_verify"}
+{"ts": "2026-11-30T00:26:27+00:00", "kind": "bug_status", "id": "b59", "status": "to_verify"}

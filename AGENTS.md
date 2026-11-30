@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [334 commits]
-  fichiers recemment ecrits : tests/scenario.sh, pyproject.toml, ../../../etc/kvm-lourd/types.conf, sortie/carte-suite-1129b.json, sortie/carte-veille-1129c.json, ../../../root/.claude/plans/contexte-reconstruit-par-le-crispy-hopper.md
+FIL ACTIF — t23 : guides de test automatiques (d100) [341 commits]
+  fichiers recemment ecrits : sortie/b58-scenario.log, .claude/hooks/plantrack_guide/moteur/guide-actions.ts, .claude/hooks/plantrack_guide/moteur/GuideDeTest.tsx, tests/guide/capture.test.ts, tests/scenario.sh, sortie/b58-scenario-2.log
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -24,6 +24,8 @@ FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
 BUGS EN ATTENTE DE TON VERDICT (corriges, ne pas les refaire) :
   b56 (to_verify) [t23] File kvm-lourd bloquee en rond : feu rouge cause par steal hebergeur/swap/navigateurs hors file, la file attend le vert et rien ne passe (2… (agent) [1 tentatives, derniere: Anti-famine (rien ne tourne + tete attend 10 min -> part ma…]
   b57 (to_verify) [t23] Script de voix promovie (sortie/voix-comparaison-suite.sh, Qwen3-TTS/Chatterbox en direct) passe hors file : le type voix ne reconnaissait … (agent) [1 tentatives, derniere: Nouveau type voix-locale 3G dans /etc/kvm-lourd/types.conf …]
+  b58 (to_verify) [t23] tests/scenario.sh : 2 echecs orchestre (pause : la session sans commande gelable n'est pas choisie ; plus de pause a 0 processus geles) con… (agent) [1 tentatives, derniere: Test perime par d308 : la section 8 de scenario.sh simule l…]
+  b59 (to_verify) [t23] Checker : « Recommencer depuis le début » n'efface que l'appareil ; au rechargement, la fusion avec le serveur (d314, et deja d138 avant) r… (agent) [1 tentatives, derniere: Nouvelle action serveur recommencerGuide : vide les verdict…]
 
 DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d1 : Purge des transcripts : hook-precompact ne garde que les 5 derniers (MAX_ARCHIVES). Constate le 05/09 sur bcc — 1,7 Go pour 15 archives, ch… (agent)
@@ -339,6 +341,8 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d311 : 29/11 soir : session promovie a arrete son essai de voix et l'a relance par la file (voix-locale, un essai a la fois, 50 min par moteur) ; … (agent)
   d312 : Mariella (tel 29/11 soir, carte File verifiee) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - file kvm-lourd verifiee … (agent)
   d313 : Mariella (tel, 29/11 soir, plan approuve apres relance auto) : rien a faire, veille silencieuse jusqu'au bilan de dimanche (d23, d312) ; b5… (agent)
+  d314 : Mariella (tel 29/11 23h23, plan approuve 30/11) : Checker enregistre par etape et reprenable partout - fusion des verdicts telephone/ordina… (agent)
+  d315 : Mariella (tel, 30/11, carte Checker pret a essayer) : 'Je fais l'essai (Recommande)' + 'Ne repose pas ces questions' - essai du guide g1 su… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
@@ -362,5 +366,7 @@ Pieges connus :
   pg34 : Le serveur a 4 vCPU (nproc), pas 2 : l'alerte de saturation (seuil 3.00 'sur 2 …
   pg35 : MiamBoost : 'supabase start' redescend TOUTE la pile si supabase_studio_miamboo…
   pg36 : demander.ts refuse un objet JSON seul (log 'il faut au moins une question') : t…
+
+Guide Checker : reprendre partout et joindre une captur…: 7 etapes sans verdict (s1, s2, s3, s4, s5, s6, s7)
 ```
 <!-- plantrack:state-end -->
