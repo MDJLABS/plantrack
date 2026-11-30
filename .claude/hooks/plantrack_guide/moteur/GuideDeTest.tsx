@@ -95,7 +95,8 @@ import { indexDePoint, SCENARIOS } from "./guides-json";
 import { verdictScenario } from "./guide-verdict";
 import { construireCompteRendu } from "./guide-compte-rendu";
 import {
-  consignerGuide, consignerPoint, guideInterrompu, joindreCapture, renvoyerGuide, retirerCapture,
+  consignerGuide, consignerPoint, guideInterrompu, joindreCapture, recommencerGuide, renvoyerGuide,
+  retirerCapture,
 } from "./guide-actions";
 import { reglagesGuide } from "../guide-reglages";
 import { accederSessionStorage, adresseVue, retenirAdresseVue, surLaPage } from "./guide-visite";
@@ -950,7 +951,11 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
                 <button
                   id="guide-recommencer"
                   role="menuitem"
-                  onClick={() => { setMenuOuvert(false); maj(vide(scenario.id)); }}
+                  onClick={() => {
+                    setMenuOuvert(false); setReprise(null); viderCaptures(); maj(vide(scenario.id));
+                    // b59 : le registre aussi, sinon la fusion du rechargement remet les réponses.
+                    pointRef.current = recommencerGuide(scenario.id).catch(() => ({ error: "réseau" }));
+                  }}
                   style={menuItemStyle}
                 >Recommencer depuis le début</button>
                 {/* Replier ≠ Fermer (tâche 11) : replier garde la visite ACTIVE (la pastille la

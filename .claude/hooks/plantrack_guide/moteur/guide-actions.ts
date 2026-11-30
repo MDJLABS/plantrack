@@ -377,6 +377,33 @@ export async function guideInterrompu(scenarioId: string): Promise<{ error: stri
 }
 
 /**
+ * b59 : « Recommencer depuis le début » efface AUSSI les réponses du registre. Sans ça, la
+ * fusion point par point (d314) remettait au rechargement les réponses du serveur, et le
+ * guide repartait là où il en était. Les marques de correction (`corriges`) restent : un
+ * point corrigé est toujours à revoir. L'historique de `retours-tests.md` n'est pas touché.
+ */
+export async function recommencerGuide(scenarioId: string): Promise<{ error: string | null }> {
+  if (!(await porteAdmin())) return { error: "hors session admin" };
+  const scenario = getScenario(scenarioId);
+  if (!scenario) return { error: "scénario inconnu" };
+  const racine = await racineDuDepot();
+  if (!racine) return { error: "dossier .planning introuvable" };
+  return enFile(async () => {
+    const etatComplet = await lireEtat(racine);
+    const entree = etatComplet[scenarioId];
+    if (!entree) return { error: null };
+    const corriges = entree.date === scenario.date && entree.corriges && Object.keys(entree.corriges).length
+      ? { corriges: entree.corriges } : {};
+    try {
+      await ecrireEtat(racine, { ...etatComplet, [scenarioId]: { date: scenario.date, verdicts: {}, ...corriges } });
+    } catch {
+      return { error: "écriture du registre impossible" };
+    }
+    return { error: null };
+  });
+}
+
+/**
  * Consigne le VERDICT d'une visite — appelé par `GuideDeTest.tsx` au dernier point.
  * Répondre à TOUS les points VAUT la validation (même règle que `guide-verdict.ts`) :
  * recalculé ici à partir du registre, jamais d'une conclusion reçue toute faite du

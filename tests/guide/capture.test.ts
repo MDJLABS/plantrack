@@ -168,6 +168,24 @@ await step("resumeReprise + texteReprise", () => {
   assert.equal(texteReprise({ point: 1, faits: 0, total: 6, dernier: null }), "Tu en es au point 1 sur 6 - aucun fait");
 });
 
+await step("b59 : recommencer efface les réponses du registre, garde les marques de correction", async () => {
+  const { recommencerGuide } = await import("../../.claude/hooks/plantrack_guide/moteur/guide-actions.ts");
+  await consignerPoint(principal.id, "p1", "ok", undefined, false);
+  const e = await etat();
+  e[principal.id].corriges = { p5: "2026-11-30T10:00:00.000Z" };
+  e[principal.id].fini = "2026-11-30T10:00:00.000Z";
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(join(racine, ".planning", "guides-etat.json"), JSON.stringify(e));
+  assert.equal((await recommencerGuide(principal.id)).error, null);
+  const x = (await etat())[principal.id];
+  assert.deepEqual(x.verdicts, {});
+  assert.equal(x.fini, undefined);
+  assert.deepEqual(x.corriges, { p5: "2026-11-30T10:00:00.000Z" });
+  process.env.GUIDE_TEST_ADMIN = "0";
+  assert.match((await recommencerGuide(principal.id)).error ?? "", /admin/);
+  process.env.GUIDE_TEST_ADMIN = "1";
+});
+
 await step("dimensionsReduites : 1600 px au plus, jamais agrandi", () => {
   assert.deepEqual(dimensionsReduites(3200, 1600), { l: 1600, h: 800 });
   assert.deepEqual(dimensionsReduites(800, 600), { l: 800, h: 600 });
