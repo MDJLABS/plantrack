@@ -2115,7 +2115,11 @@ pg=$(lancer); pk=$(lancer); sleep 0.5
 fiche2() { printf '{"sid":"%s","pid":%s,"projet":"p%s","vu":%s,"debut":%s%s}' "$1" "$2" "$1" "$(date +%s)" "$(date +%s)" "$3" > "$OD2/sessions/$1.json"; }
 fiche2 sn "$pn" ""; fiche2 sg "$pg" ",\"humain\":$(( $(date +%s) - 1000 ))"; fiche2 sk "$pk" ",\"humain\":$(( $(date +%s) - 1000 ))"
 : > "$TO/reg2"; : > "$TO/dk2.noms"
-memoire 500000; O2 orchestre --tour
+# b58 : rouge par le processeur, memoire normale - une memoire a 3 % declencherait le plafond
+# d308 (memoire pleine : pause meme sans commande a geler, voulu), teste a part plus bas.
+printf 'some avg10=90.00 avg60=90.00 avg300=0 total=0\nfull avg10=0.00 avg60=0 avg300=0 total=0\n' > "$OP/pressure/cpu"
+memoire 8000000; O2 orchestre --tour
+cp "$OP/pressure/memory" "$OP/pressure/cpu"
 enpause=$(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["pauses"]))' "$OD2/etat.json")
 check_not "pause : la session sans commande gelable n'est pas choisie" "sn" "$enpause"
 check_exit "pause : une session avec commande est mise en pause" "1" "$(echo $enpause | wc -w)"
