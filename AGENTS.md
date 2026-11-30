@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [346 commits]
-  fichiers recemment ecrits : README.md, sortie/d316-scenario-3.log, .claude/hooks/pt.py, sortie/d316-scenario-4.log, tests/scenario.sh, pyproject.toml
+FIL ACTIF — t23 : guides de test automatiques (d100) [348 commits]
+  fichiers recemment ecrits : pyproject.toml, sortie/carte-suite-d316.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-lively-perlis.md, tests/scenario.sh, sortie/d358-scenario.log, sortie/d358-scenario-2.log
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -346,6 +346,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d316 : Mariella (tel, 30/11, plan approuve) : commande './plantrack maj' - chaque projet se met a jour lui-meme depuis le dernier tag du depot Pla… (agent)
   d317 : d316 livre (30/11) : './plantrack update' dans un projet = il se met a jour lui-meme (dernier tag du depot officiel MDJLABS/plantrack sur l… (agent)
   d318 : Mariella (tel, 30/11, carte ProRent) : 'Apres mon essai (Recommande)' + 'Ne repose pas ces questions' - ProRent recoit './plantrack update'… (agent)
+  d319 : d358 bcc livre (30/11, plan approuve par Mariella) : kvm-lourd d1db76e installe - une tache agent/fond relancable (gradle, build, next-buil… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
