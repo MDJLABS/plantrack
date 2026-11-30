@@ -1406,7 +1406,8 @@ git -C "$D" checkout -q -- .claude/hooks/pt.py
 # b20 : pt.py suivi, modifie mais identique a une version publiee (vieille mise a jour
 # jamais commitee) -> rattrape et commite
 git -C "$(dirname "$PT")" show v1.9.12:.claude/hooks/pt.py > "$D/.claude/hooks/pt.py"
-r >/dev/null
+out=$(r)
+check_not "b20 : update --si-publie va au bout (init sans --si-publie)" "usage" "$out"
 check "b20 : version publiee non commitee rattrapee" "OK" "$(cmp -s "$D/.claude/hooks/pt.py" "$PT" && echo OK)"
 check "b20 : et commitee" "propre" "$(git -C "$D" status --porcelain .claude/hooks/pt.py | grep -q . || echo propre)"
 # .claude jamais commite (Myview) : le pt.py non suivi n'est pas « retouche », il se met a jour

@@ -4100,7 +4100,7 @@ def cmd_update(args):
                 json.dump(d, f, indent=1, sort_keys=True)
         except (OSError, ValueError) as e:
             trace("update : _coeur", e)
-    cmd_init(args)
+    cmd_init([a for a in args if a != "--si-publie"])  # init ne connait pas --si-publie (bcc, 30/11)
 
 
 def cmd_precommit():
