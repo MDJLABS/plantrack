@@ -3226,3 +3226,6 @@
 {"ts": "2026-12-01T23:07:04+00:00", "kind": "commit", "sha": "e4c628b", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-12-01T23:13:06+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-happy-yao.md", "thread": "t23"}
 {"ts": "2026-12-01T23:20:25+00:00", "kind": "decision", "id": "d323", "text": "Mariella (tel, 02/12, plan approuve apres relance auto) : rien a faire, veille silencieuse jusqu'a l'essai ProRent (d23, d322, q42)", "par": "agent"}
+{"ts": "2026-12-01T23:20:25+00:00", "kind": "commit", "sha": "7b18ee8", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-01T23:24:53+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-magical-milner.md", "thread": "t23"}
+{"ts": "2026-12-01T23:31:34+00:00", "kind": "decision", "id": "d324", "text": "Mariella (tel, 02/12, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse jusqu'a l'essai ProRent (d23, d322, q42)", "par": "agent"}

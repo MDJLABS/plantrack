@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [352 commits]
-  fichiers recemment ecrits : ../../../root/.claude/plans/contexte-reconstruit-par-le-lively-perlis.md, tests/scenario.sh, sortie/d358-scenario.log, sortie/d358-scenario-2.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-atomic-map.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-happy-yao.md
+FIL ACTIF — t23 : guides de test automatiques (d100) [353 commits]
+  fichiers recemment ecrits : tests/scenario.sh, sortie/d358-scenario.log, sortie/d358-scenario-2.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-atomic-map.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-happy-yao.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-magical-milner.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -351,6 +351,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d321 : v1.9.64 publiee (01/12, GitHub seul, pas de cle PyPI d127) : correctif b1 CAP-Arret (liste blanche root du souffle) + d358 (agent)
   d322 : Mariella (tel, 01/12 23h02, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusq… (agent)
   d323 : Mariella (tel, 02/12, plan approuve apres relance auto) : rien a faire, veille silencieuse jusqu'a l'essai ProRent (d23, d322, q42) (agent)
+  d324 : Mariella (tel, 02/12, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse jusqu'a l'essai … (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
