@@ -3683,7 +3683,19 @@ def poser_guide(src, force=False):
 
 
 def guide_bases_existantes():
-    return [b for b in GUIDE_BASES if os.path.exists(os.path.join(ROOT, b, "lib", "guide", "types.ts"))]
+    # d326 : un site range dans un autre dossier de premier niveau (proskills : pc/) recoit
+    # aussi le moteur, sinon il reste en arriere sans que rien ne le signale
+    autres = []
+    try:
+        dossiers = sorted(os.listdir(ROOT))
+    except OSError:
+        dossiers = []
+    for d in dossiers:
+        if d.startswith(".") or d in ("node_modules", "backup", "sortie") or not os.path.isdir(os.path.join(ROOT, d)):
+            continue
+        autres += [d, os.path.join(d, "src")]
+    bases = list(GUIDE_BASES) + [b for b in autres if b not in GUIDE_BASES]
+    return [b for b in bases if os.path.exists(os.path.join(ROOT, b, "lib", "guide", "types.ts"))]
 
 
 def sync_guide():
