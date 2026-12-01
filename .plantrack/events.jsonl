@@ -3216,3 +3216,10 @@
 {"ts": "2026-11-30T12:52:35+00:00", "kind": "file_touched", "text": "sortie/d358-scenario-2.log", "thread": "t23"}
 {"ts": "2026-11-30T12:58:08+00:00", "kind": "commit", "sha": "d1db76e", "ctype": "feat", "thread": "t23"}
 {"ts": "2026-11-30T12:58:27+00:00", "kind": "decision", "id": "d319", "text": "d358 bcc livre (30/11, plan approuve par Mariella) : kvm-lourd d1db76e installe - une tache agent/fond relancable (gradle, build, next-build, tests, lint, docker-build ; KVM_LOURD_RELANCABLES) en cours cede sa place a une tache humaine qui attend depuis 15 s (KVM_LOURD_CESSION, 0 = jamais), garde son rang et se relance toute seule apres ; une seule cession par tache, seule la derniere partie cede ; voix/video/navigateur jamais arretes ; pas de bulle, message a l'agent + journal 'cede'. Tests scenario.sh verts.", "par": "agent"}
+{"ts": "2026-11-30T12:58:29+00:00", "kind": "commit", "sha": "13696d6", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-30T19:58:14+00:00", "kind": "commit", "sha": "c55fe9f", "ctype": "fix", "thread": "t23"}
+{"ts": "2026-11-30T23:04:39+00:00", "kind": "decision", "id": "d320", "text": "Publier PlanTrack 1.9.64 pour rendre durable le correctif b1 de CAP-Arret (Mariella, telephone, 01/12/2026)", "par": "agent"}
+{"ts": "2026-11-30T23:29:21+00:00", "kind": "commit", "sha": "a32b3b3", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-11-30T23:29:28+00:00", "kind": "decision", "id": "d321", "text": "v1.9.64 publiee (01/12, GitHub seul, pas de cle PyPI d127) : correctif b1 CAP-Arret (liste blanche root du souffle) + d358", "par": "agent"}
+{"ts": "2026-12-01T23:02:22+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-atomic-map.md", "thread": "t23"}
+{"ts": "2026-12-01T23:07:02+00:00", "kind": "decision", "id": "d322", "text": "Mariella (tel, 01/12 23h02, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusqu'a son essai du guide g1 sur ProRent (q42, d318)", "par": "agent"}

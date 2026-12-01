@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [348 commits]
-  fichiers recemment ecrits : pyproject.toml, sortie/carte-suite-d316.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-lively-perlis.md, tests/scenario.sh, sortie/d358-scenario.log, sortie/d358-scenario-2.log
+FIL ACTIF — t23 : guides de test automatiques (d100) [351 commits]
+  fichiers recemment ecrits : sortie/carte-suite-d316.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-lively-perlis.md, tests/scenario.sh, sortie/d358-scenario.log, sortie/d358-scenario-2.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-atomic-map.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -347,6 +347,9 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d317 : d316 livre (30/11) : './plantrack update' dans un projet = il se met a jour lui-meme (dernier tag du depot officiel MDJLABS/plantrack sur l… (agent)
   d318 : Mariella (tel, 30/11, carte ProRent) : 'Apres mon essai (Recommande)' + 'Ne repose pas ces questions' - ProRent recoit './plantrack update'… (agent)
   d319 : d358 bcc livre (30/11, plan approuve par Mariella) : kvm-lourd d1db76e installe - une tache agent/fond relancable (gradle, build, next-buil… (agent)
+  d320 : Publier PlanTrack 1.9.64 pour rendre durable le correctif b1 de CAP-Arret (Mariella, telephone, 01/12/2026) (agent)
+  d321 : v1.9.64 publiee (01/12, GitHub seul, pas de cle PyPI d127) : correctif b1 CAP-Arret (liste blanche root du souffle) + d358 (agent)
+  d322 : Mariella (tel, 01/12 23h02, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusq… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
