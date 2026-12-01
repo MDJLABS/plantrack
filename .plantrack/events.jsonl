@@ -3223,3 +3223,6 @@
 {"ts": "2026-11-30T23:29:28+00:00", "kind": "decision", "id": "d321", "text": "v1.9.64 publiee (01/12, GitHub seul, pas de cle PyPI d127) : correctif b1 CAP-Arret (liste blanche root du souffle) + d358", "par": "agent"}
 {"ts": "2026-12-01T23:02:22+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-atomic-map.md", "thread": "t23"}
 {"ts": "2026-12-01T23:07:02+00:00", "kind": "decision", "id": "d322", "text": "Mariella (tel, 01/12 23h02, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusqu'a son essai du guide g1 sur ProRent (q42, d318)", "par": "agent"}
+{"ts": "2026-12-01T23:07:04+00:00", "kind": "commit", "sha": "e4c628b", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-01T23:13:06+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-happy-yao.md", "thread": "t23"}
+{"ts": "2026-12-01T23:20:25+00:00", "kind": "decision", "id": "d323", "text": "Mariella (tel, 02/12, plan approuve apres relance auto) : rien a faire, veille silencieuse jusqu'a l'essai ProRent (d23, d322, q42)", "par": "agent"}
