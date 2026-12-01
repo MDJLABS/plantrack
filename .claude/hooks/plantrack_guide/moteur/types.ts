@@ -160,6 +160,9 @@ export type ResultatGuide = {
   ko: { id: string; titre: string; note?: string; captures?: string[] }[];
   /** Tous les points jugés, ok compris — pour un site qui trace chaque verdict (ProLearn). */
   points: { id: string; v: StepVerdict; note?: string }[];
+  /** d325 : commentaire libre de fin de guide et chemins ABSOLUS des captures de fin. */
+  commentaire?: string;
+  capturesFin?: string[];
 };
 
 /**

@@ -95,8 +95,8 @@ import { indexDePoint, SCENARIOS } from "./guides-json";
 import { verdictScenario } from "./guide-verdict";
 import { construireCompteRendu } from "./guide-compte-rendu";
 import {
-  consignerGuide, consignerPoint, guideInterrompu, joindreCapture, recommencerGuide, renvoyerGuide,
-  retirerCapture,
+  consignerGuide, consignerPoint, etatFinGuide, guideInterrompu, joindreCapture, joindreCaptureFin,
+  recommencerGuide, renvoyerGuide, retirerCapture, retirerCaptureFin,
 } from "./guide-actions";
 import { reglagesGuide } from "../guide-reglages";
 import { accederSessionStorage, adresseVue, retenirAdresseVue, surLaPage } from "./guide-visite";
@@ -396,7 +396,39 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
   useEffect(() => { onTermineRef.current = onTermine; }, [onTermine]);
   // Envoi du retour de fin à la session (05/11) : la carte dit la vérité — parti, en
   // cours, ou raté (le copier-coller ne reparaît qu'alors, en secours).
-  const [envoi, setEnvoi] = useState<"envoi" | "envoye" | "echec">("envoi");
+  // d325 : "verif" = on regarde si la fin est déjà prise ; "attente" = la carte propose le
+  // commentaire et les captures, RIEN n'est encore consigné ni envoyé (bouton Envoyer).
+  const [envoi, setEnvoi] = useState<"verif" | "attente" | "envoi" | "envoye" | "echec">("envoi");
+  const [commentaireFin, setCommentaireFin] = useState("");
+  const [capturesFin, setCapturesFin] = useState<{ chemin: string; apercu: string | null }[]>([]);
+  const [captureFinEnvoi, setCaptureFinEnvoi] = useState(false);
+  const [captureFinMsg, setCaptureFinMsg] = useState<string | null>(null);
+  const fichierFinRef = useRef<HTMLInputElement | null>(null);
+  // La carte de fin a déjà été traitée (formulaire proposé ou fin déjà prise), distinct de
+  // `consigneRef` (la consignation elle-même est lancée).
+  const finVueRef = useRef<string | null>(null);
+  /** Consigne la fin (une seule fois, `consigneRef`) avec le commentaire éventuel, puis
+   *  tient l'état d'envoi de la carte. Aussi appelée seule (sans commentaire) quand on
+   *  quitte la carte de fin sans avoir cliqué Envoyer : rien ne se perd. */
+  const lancer = useCallback((commentaire?: string) => {
+    if (consigneRef.current === scenario.id) return;
+    consigneRef.current = scenario.id;
+    setEnvoi("envoi");
+    // Une réouverture rappelle `consignerGuide`, mais le serveur ne renvoie jamais une fin
+    // déjà prise par le poste (b44) : il rend juste `envoye`.
+    void pointRef.current
+      .catch(() => undefined)
+      .then(() => consignerGuide(scenario.id, commentaire))
+      .then((r) => {
+        setEnvoi(!r.error && r.envoye ? "envoye" : "echec");
+        if (!r.error && r.statut !== "en-cours") onTermineRef.current?.();
+      })
+      .catch(() => setEnvoi("echec"));
+  }, [scenario.id]);
+  /** Sortie de la carte de fin (Fermer, Terminer) avant l'envoi : on consigne quand même. */
+  const envoyerAvantSortie = () => {
+    if (envoi === "attente") lancer(commentaireFin.trim() || undefined);
+  };
 
   // Reprise « là où elle s'est arrêtée » — lue APRÈS montage (localStorage n'existe pas
   // au rendu serveur).
@@ -502,6 +534,7 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
       // Checker v2 : il ne reste que des points « Bloquant ». Carte de fin « en attente de la
       // session », mais RIEN n'est consigné : pas de compte-rendu final tant qu'il en reste.
       consigneRef.current = null;
+      finVueRef.current = null;
       if (motifActif) return;
       const delaiAttente = vientDeNoterRef.current ? DELAI_COCHE_FIN : 0;
       vientDeNoterRef.current = false;
@@ -512,6 +545,7 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
       // Retour à une visite incomplète (elle a cliqué ↻, ou un point a perdu son verdict) :
       // refermer le récapitulatif, et autoriser une prochaine consignation.
       consigneRef.current = null;
+      finVueRef.current = null;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- bascule du bilan sur progression relue, cf. bandeau de tête
       setEcranBilan(false);
       return;
@@ -523,22 +557,23 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
     vientDeNoterRef.current = false;
     const t = setTimeout(() => {
       setEcranBilan(true);
-      if (consigneRef.current === scenario.id) return;
-      consigneRef.current = scenario.id;
-      setEnvoi("envoi");
-      // Une réouverture rappelle `consignerGuide`, mais le serveur ne renvoie jamais une fin
-      // déjà prise par le poste (b44) : il rend juste `envoye`.
+      if (finVueRef.current === scenario.id) return;
+      finVueRef.current = scenario.id;
+      setEnvoi("verif");
+      // d325 : une fin pas encore prise propose d'abord le commentaire et les captures ;
+      // une fin déjà consignée (guide repris, déjà envoyé) repart comme avant, sans formulaire.
       void pointRef.current
         .catch(() => undefined)
-        .then(() => consignerGuide(scenario.id))
+        .then(() => etatFinGuide(scenario.id))
         .then((r) => {
-          setEnvoi(!r.error && r.envoye ? "envoye" : "echec");
-          if (!r.error && r.statut !== "en-cours") onTermineRef.current?.();
+          if (r.error || r.consigne) { lancer(); return; }
+          setCapturesFin(r.capturesFin.map((chemin) => ({ chemin, apercu: null })));
+          setEnvoi("attente");
         })
-        .catch(() => setEnvoi("echec"));
+        .catch(() => lancer());
     }, delai);
     return () => clearTimeout(t);
-  }, [charge, bilan.statut, bilan.enAttente, scenario.id, motifActif]);
+  }, [charge, bilan.statut, bilan.enAttente, scenario.id, motifActif, lancer]);
 
   const renvoyer = () => {
     setEnvoi("envoi");
@@ -557,9 +592,10 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
    *  fois que j'ai validé »). Un scénario re-livré plus tard — enrichi de nouveaux points —
    *  repart alors du premier, sans traîner les réponses d'une version précédente. */
   const terminer = useCallback(() => {
+    if (envoi === "attente") lancer(commentaireFin.trim() || undefined);
     oublierProgression(scenario.id, accederLocalStorage());
     onTerminer();
-  }, [scenario.id, onTerminer]);
+  }, [scenario.id, onTerminer, envoi, lancer, commentaireFin]);
 
   // Remise à zéro de TOUS les guides. Confirmation À LA PLACE du bouton (règle du dépôt,
   // 04/08) : ni `confirm()` natif, ni fenêtre par-dessus la page — ici, le bouton devient
@@ -809,6 +845,47 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
     }
   };
 
+  /** d325 : joint une capture à la carte de fin (même réduction que les captures de point). */
+  const ajouterCaptureFin = async (fichier: Blob) => {
+    if (captureFinEnvoi) return;
+    if (capturesFin.length >= MAX_CAPTURES) { setCaptureFinMsg(`${MAX_CAPTURES} captures au plus.`); return; }
+    setCaptureFinEnvoi(true);
+    setCaptureFinMsg(null);
+    try {
+      const image = await reduireCapture(fichier);
+      if (!image) { setCaptureFinMsg("Cette image n'a pas pu être lue."); return; }
+      await pointRef.current.catch(() => {});
+      const fd = new FormData();
+      fd.append("image", image, "capture.jpg");
+      const r = await joindreCaptureFin(scenario.id, fd);
+      if (r.error || !r.chemin) { setCaptureFinMsg(`Capture non jointe : ${r.error ?? "erreur"}.`); return; }
+      const chemin = r.chemin;
+      setCapturesFin((c) => [...c, { chemin, apercu: URL.createObjectURL(image) }]);
+    } catch {
+      setCaptureFinMsg("Capture non jointe : le site ne répond pas.");
+    } finally {
+      setCaptureFinEnvoi(false);
+    }
+  };
+
+  const enleverCaptureFin = async (chemin: string) => {
+    const r = await retirerCaptureFin(scenario.id, chemin).catch(() => ({ error: "le site ne répond pas" }));
+    if (r.error) { setCaptureFinMsg(`Capture non retirée : ${r.error}.`); return; }
+    setCapturesFin((c) => c.filter((x) => {
+      if (x.chemin === chemin && x.apercu) URL.revokeObjectURL(x.apercu);
+      return x.chemin !== chemin;
+    }));
+  };
+
+  /** Clic sur « Envoyer à ma session » : consigne la fin avec le commentaire. */
+  const envoyerFin = () => {
+    if (captureFinEnvoi) return;
+    lancer(commentaireFin.trim() || undefined);
+    setCommentaireFin("");
+    setCapturesFin((c) => { c.forEach((x) => { if (x.apercu) URL.revokeObjectURL(x.apercu); }); return []; });
+    setCaptureFinMsg(null);
+  };
+
   const enleverCapture = async (chemin: string) => {
     const r = await retirerCapture(scenario.id, etape.id, chemin).catch(() => ({ error: "le site ne répond pas" }));
     if (r.error) { setCaptureMsg(`Capture non retirée : ${r.error}.`); return; }
@@ -973,7 +1050,7 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
                 <button
                   id="guide-fermer"
                   role="menuitem"
-                  onClick={() => { setMenuOuvert(false); void guideInterrompu(scenario.id); onFermer(); }}
+                  onClick={() => { setMenuOuvert(false); envoyerAvantSortie(); void guideInterrompu(scenario.id); onFermer(); }}
                   style={menuItemStyle}
                 >Fermer</button>
               </div>
@@ -1177,6 +1254,102 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
               </ul>
             )}
 
+            {envoi === "attente" && (
+              <div id="guide-fin-formulaire" style={{ marginBottom: 10 }}>
+                <label htmlFor="guide-commentaire-fin" style={{ display: "block", margin: "0 0 4px", fontWeight: 500 }}>
+                  Un commentaire sur ce guide ?
+                </label>
+                <textarea
+                  id="guide-commentaire-fin"
+                  value={commentaireFin}
+                  maxLength={4000}
+                  rows={3}
+                  onChange={(e) => setCommentaireFin(e.target.value)}
+                  onPaste={(e) => {
+                    const img = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
+                    if (img) { e.preventDefault(); void ajouterCaptureFin(img); }
+                  }}
+                  placeholder="Facultatif : ce que tu veux dire à ta session"
+                  style={{
+                    width: "100%", boxSizing: "border-box", resize: "vertical", padding: "6px 8px",
+                    borderRadius: 6, border: `1px solid ${C.bord}`, background: "transparent", color: C.texte,
+                    font: "400 12px/1.4 var(--font-sans, var(--sans, system-ui, sans-serif))",
+                  }}
+                />
+                <input
+                  ref={fichierFinRef}
+                  id="guide-capture-fin-fichier"
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void ajouterCaptureFin(f);
+                  }}
+                />
+                <div id="guide-captures-fin" style={{ marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+                  {capturesFin.map((x, i) => (
+                    <span key={x.chemin} style={{ position: "relative", display: "inline-flex" }}>
+                      {x.apercu ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- aperçu local (object URL)
+                        <img src={x.apercu} alt={`Capture ${i + 1}`} style={{
+                          width: 44, height: 44, objectFit: "cover", borderRadius: 6, border: `1px solid ${C.bord}`,
+                        }} />
+                      ) : (
+                        <span style={{
+                          width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center",
+                          borderRadius: 6, border: `1px solid ${C.bord}`, color: C.doux, fontSize: 10.5,
+                        }}>Capture {i + 1}</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void enleverCaptureFin(x.chemin)}
+                        aria-label={`Retirer la capture ${i + 1}`}
+                        style={{
+                          position: "absolute", top: -8, right: -8, width: 24, height: 24, padding: 0,
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                          borderRadius: 12, border: `1px solid ${C.bord}`, background: C.fond, color: C.texte, cursor: "pointer",
+                        }}
+                      >
+                        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+                          <path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        </svg>
+                      </button>
+                    </span>
+                  ))}
+                  {capturesFin.length < MAX_CAPTURES && (
+                    <button
+                      id="guide-capture-fin"
+                      type="button"
+                      onClick={() => fichierFinRef.current?.click()}
+                      disabled={captureFinEnvoi}
+                      style={{ ...btn, minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6, color: C.doux, opacity: captureFinEnvoi ? .6 : 1 }}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h1.6l1-1.5h3.8l1 1.5h1.6A1.5 1.5 0 0 1 14 5.5v6A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                        <circle cx="8" cy="8.5" r="2.3" stroke="currentColor" strokeWidth="1.3" />
+                      </svg>
+                      {captureFinEnvoi ? "Envoi de la capture..." : "Joindre une capture"}
+                    </button>
+                  )}
+                </div>
+                {captureFinMsg && (
+                  <p id="guide-capture-fin-message" role="status" style={{ margin: "4px 0 0", fontSize: 11.5, color: C.ko }}>{captureFinMsg}</p>
+                )}
+                <button
+                  id="guide-envoyer-fin"
+                  type="button"
+                  onClick={envoyerFin}
+                  disabled={captureFinEnvoi}
+                  style={{ ...btn, width: "100%", minHeight: 44, marginTop: 8, borderColor: C.accent, color: C.accent, opacity: captureFinEnvoi ? .6 : 1 }}
+                >
+                  Envoyer à ma session
+                </button>
+              </div>
+            )}
+
+            {envoi !== "attente" && envoi !== "verif" && (
             <p id="guide-envoi-etat" role="status" style={{
               margin: "0 0 8px", fontWeight: envoi === "envoi" ? 400 : 500,
               color: envoi === "envoye" ? C.ok : envoi === "echec" ? C.ko : C.doux,
@@ -1187,6 +1360,7 @@ function Visite({ scenario, verdictsServeur, corriges, onReplier, onFermer, onTe
                   ? "Envoi à ta session…"
                   : "Pas pu envoyer à ta session."}
             </p>
+            )}
             {envoi === "echec" && (
             <>
             <button

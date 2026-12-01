@@ -48,6 +48,10 @@ export type EtatScenarioStocke = {
   /** b44 : horodatage du retour de fin PRIS par le poste pour ce `fini`. Posé ⇒ la session a
    *  déjà reçu cette fin : ni une réouverture du guide ni un nouvel appel ne la renvoient. */
   envoye?: string;
+  /** d325 : commentaire libre de fin de guide (facultatif), posé à l'envoi final. */
+  commentaire?: string;
+  /** d325 : captures jointes à la carte de fin (chemins relatifs à la racine du site, 3 au plus). */
+  capturesFin?: string[];
   /** Marque de correction par id de point, posée par `plantrack checker corrige` (horodatage ISO
    *  UTC) : le point a été corrigé par la session, tout verdict local plus ancien est écarté.
    *  Retirée quand le point reçoit un nouveau verdict (`consignerPoint`). */

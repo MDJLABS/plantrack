@@ -42,12 +42,17 @@ export function texteAvis(
   raison: RaisonAvis,
   stepId?: string,
   racine?: string,
+  fin?: { commentaire?: string; capturesFin?: string[] },
 ): string {
   // d314 : chemins des captures jointes, absolus si la racine du site est connue (la session
   // les regarde avec son outil de lecture d'image).
   const caps = (x?: VerdictStocke) => {
     const l = Array.isArray(x?.captures) ? x.captures.filter((c) => typeof c === "string") : [];
     return l.length ? ` Sa capture d'écran, à regarder : ${l.map((c) => (racine && !isAbsolute(c) ? join(racine, c) : c)).join(", ")}.` : "";
+  };
+  const capsFin = (l?: string[]) => {
+    const c = Array.isArray(l) ? l.filter((x) => typeof x === "string") : [];
+    return c.length ? ` Ses captures de fin, à regarder : ${c.map((x) => (racine && !isAbsolute(x) ? join(racine, x) : x)).join(", ")}.` : "";
   };
   const total = scenario.etapes.length;
   const repondus = scenario.etapes.filter((e) => verdicts[e.id] && verdicts[e.id].v !== "bloque").length;
@@ -71,7 +76,9 @@ export function texteAvis(
       + " Elle est peut-être bloquée sur ce point : agis maintenant.";
   } else if (raison === "fin") {
     const ko = scenario.etapes.filter((e) => verdicts[e.id]?.v === "ko").length;
-    tete = `Guide « ${scenario.titre} » terminé : ${repondus - ko} ok, ${ko} pas ok.`;
+    tete = `Guide « ${scenario.titre} » terminé : ${repondus - ko} ok, ${ko} pas ok.`
+      + (fin?.commentaire ? ` Son commentaire sur le guide : « ${citer(fin.commentaire)} ».` : "")
+      + capsFin(fin?.capturesFin);
   } else {
     tete = `Guide « ${scenario.titre} » fermé avant la fin : ${repondus} point(s) répondu(s) sur ${total}.`;
   }

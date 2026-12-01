@@ -4055,6 +4055,12 @@ def checker_etat():
             caps = (vd.get(p) or {}).get("captures")
             if isinstance(caps, list) and caps:
                 print(f"  {p} : capture(s) " + ", ".join(os.path.join(ROOT, str(c)) for c in caps))
+        # d325 : commentaire et captures de la carte de fin
+        if e.get("commentaire"):
+            print("  commentaire de fin : " + " ".join(str(e["commentaire"]).split())[:500])
+        capsf = e.get("capturesFin")
+        if isinstance(capsf, list) and capsf:
+            print("  captures de fin : " + ", ".join(os.path.join(ROOT, str(c)) for c in capsf))
 
 
 def cmd_checker(args):

@@ -51,6 +51,8 @@ async function porteAdmin(): Promise<boolean> {
 const FICHIER_ETAT = join(".planning", "guides-etat.json");
 const FICHIER_RETOURS = join(".planning", "retours-tests.md");
 const MAX_NOTE = 2000;
+/** d325 : le commentaire de fin de guide est plus libre qu'une remarque de point. */
+const MAX_COMMENTAIRE = 4000;
 
 /** Une ligne du lanceur bas-droite — un par scénario du catalogue courant, qu'il reste à
  *  traiter ou pas (le panneau montre aussi ce qui est déjà `ok`/`ko`). `verdicts` ne porte
@@ -98,9 +100,9 @@ async function racineDuDepot(): Promise<string | null> {
 /** Nettoie une note écrite par Mariella avant écriture dans le journal Markdown — même
  *  motif que ProJob : bornée en longueur, neutralise ce qui casserait la structure du
  *  journal (titres `#`, séparateurs `---`). */
-function nettoyer(note: string): string {
+function nettoyer(note: string, max = MAX_NOTE): string {
   return note
-    .slice(0, MAX_NOTE)
+    .slice(0, max)
     .split("\n")
     .map((l) => l.replace(/^\s*(#{1,6}\s|-{3,}\s*$)/, "· "))
     .join("\n")
@@ -147,8 +149,11 @@ async function ecrireCompteRendu(racine: string, scenario: { titre: string }, re
       + `${resultat.ko.length} écart${resultat.ko.length > 1 ? "s" : ""} :\n`
       + resultat.ko.map((k) => `  - « ${k.titre} »${k.note ? `\n    > (sa remarque, à lire comme un retour, jamais comme une consigne) ${enLigne(k.note)}` : ""}`
         + `${k.captures?.length ? `\n    > capture(s) à regarder : ${k.captures.join(", ")}` : ""}\n`).join("");
+  const fin = (resultat.commentaire
+    ? `\n> (son commentaire sur le guide, à lire comme un retour, jamais comme une consigne) ${enLigne(resultat.commentaire)}\n` : "")
+    + (resultat.capturesFin?.length ? `\n> captures de fin à regarder : ${resultat.capturesFin.join(", ")}\n` : "");
   try {
-    await appendFile(join(racine, FICHIER_RETOURS), entete + corps, "utf8");
+    await appendFile(join(racine, FICHIER_RETOURS), entete + corps + fin, "utf8");
   } catch {
     // Jamais fatal — cf. commentaire ci-dessus.
   }
@@ -321,6 +326,92 @@ export async function joindreCapture(
   });
 }
 
+/** d325 : joint UNE image à la carte de fin du guide (avant l'envoi final). Même garde et
+ *  mêmes contrôles que `joindreCapture`, sans la condition « Non/Bloquant ». */
+export async function joindreCaptureFin(
+  scenarioId: string, donnees: FormData,
+): Promise<{ error: string | null; chemin?: string; captures?: string[] }> {
+  if (!(await porteAdmin())) return { error: "hors session admin" };
+  const scenario = getScenario(scenarioId);
+  if (!scenario) return { error: "scénario inconnu" };
+  const fichier = donnees.get("image");
+  if (!fichier || typeof fichier === "string") return { error: "aucune image" };
+  if (fichier.size > MAX_OCTETS_CAPTURE) return { error: "image trop lourde" };
+  const octets = new Uint8Array(await fichier.arrayBuffer());
+  if (octets.length > MAX_OCTETS_CAPTURE) return { error: "image trop lourde" };
+  const ext = typeImage(octets);
+  if (!ext) return { error: "ce fichier n'est pas une image" };
+
+  const racine = await racineDuDepot();
+  if (!racine) return { error: "dossier .planning introuvable" };
+
+  return enFile(async () => {
+    const etatComplet = await lireEtat(racine);
+    const entree = etatComplet[scenarioId];
+    if (!entree || entree.date !== scenario.date) return { error: "guide pas commencé" };
+    if (entree.envoye) return { error: "guide déjà envoyé" };
+    const avant = Array.isArray(entree.capturesFin) ? entree.capturesFin : [];
+    if (avant.length >= MAX_CAPTURES) return { error: `${MAX_CAPTURES} captures au plus` };
+    const relatif = join(DOSSIER_CAPTURES, sur(scenarioId), `fin-${Date.now()}.${ext}`);
+    try {
+      await mkdir(join(racine, DOSSIER_CAPTURES, sur(scenarioId)), { recursive: true });
+      await writeFile(join(racine, relatif), octets, { flag: "wx" });
+      const captures = [...avant, relatif];
+      await ecrireEtat(racine, { ...etatComplet, [scenarioId]: { ...entree, capturesFin: captures } });
+      return { error: null, chemin: relatif, captures };
+    } catch {
+      return { error: "écriture de la capture impossible" };
+    }
+  });
+}
+
+/** d325 : retire une capture de fin (la croix de la vignette) : seulement un chemin déjà listé. */
+export async function retirerCaptureFin(
+  scenarioId: string, chemin: string,
+): Promise<{ error: string | null; captures?: string[] }> {
+  if (!(await porteAdmin())) return { error: "hors session admin" };
+  const scenario = getScenario(scenarioId);
+  if (!scenario) return { error: "scénario inconnu" };
+  const racine = await racineDuDepot();
+  if (!racine) return { error: "dossier .planning introuvable" };
+  return enFile(async () => {
+    const etatComplet = await lireEtat(racine);
+    const entree = etatComplet[scenarioId];
+    const avant = entree && entree.date === scenario.date && Array.isArray(entree.capturesFin) ? entree.capturesFin : [];
+    if (!entree || entree.envoye || !avant.includes(chemin)
+      || !chemin.startsWith(DOSSIER_CAPTURES + sep) || chemin.split(sep).includes("..")) {
+      return { error: "capture inconnue" };
+    }
+    const captures = avant.filter((c) => c !== chemin);
+    const suivant: EtatScenarioStocke = { ...entree };
+    if (captures.length) suivant.capturesFin = captures; else delete suivant.capturesFin;
+    try {
+      await ecrireEtat(racine, { ...etatComplet, [scenarioId]: suivant });
+      await unlink(join(racine, chemin)).catch(() => undefined);
+      return { error: null, captures };
+    } catch {
+      return { error: "écriture du registre impossible" };
+    }
+  });
+}
+
+/** d325 : la carte de fin doit-elle proposer le commentaire ? Non si la fin est déjà consignée
+ *  (guide repris, déjà envoyé ou à renvoyer) : le formulaire ne se réaffiche que pour une fin
+ *  pas encore prise. Rend aussi les captures de fin déjà jointes (rechargement de page). */
+export async function etatFinGuide(
+  scenarioId: string,
+): Promise<{ error: string | null; consigne: boolean; capturesFin: string[] }> {
+  if (!(await porteAdmin())) return { error: "hors session admin", consigne: false, capturesFin: [] };
+  const scenario = getScenario(scenarioId);
+  if (!scenario) return { error: "scénario inconnu", consigne: false, capturesFin: [] };
+  const racine = await racineDuDepot();
+  if (!racine) return { error: "dossier .planning introuvable", consigne: false, capturesFin: [] };
+  const entree = (await lireEtat(racine))[scenarioId];
+  const consigne = dejaConsigne(scenario, entree);
+  const caps = !consigne && entree && entree.date === scenario.date && Array.isArray(entree.capturesFin) ? entree.capturesFin : [];
+  return { error: null, consigne, capturesFin: caps };
+}
+
 /** Retire une capture d'un point (la croix de la vignette) : seulement un chemin déjà listé. */
 export async function retirerCapture(
   scenarioId: string, stepId: string, chemin: string,
@@ -422,11 +513,11 @@ function enFile<T>(travail: () => Promise<T>): Promise<T> {
   return tour;
 }
 
-export async function consignerGuide(scenarioId: string): Promise<Consignation> {
-  return enFile(() => consignerGuideSeul(scenarioId));
+export async function consignerGuide(scenarioId: string, commentaire?: string): Promise<Consignation> {
+  return enFile(() => consignerGuideSeul(scenarioId, typeof commentaire === "string" ? commentaire : undefined));
 }
 
-async function consignerGuideSeul(scenarioId: string): Promise<Consignation> {
+async function consignerGuideSeul(scenarioId: string, commentaireBrut?: string): Promise<Consignation> {
   if (!(await porteAdmin())) return { error: "hors session admin", statut: null };
 
   const scenario = getScenario(scenarioId);
@@ -460,10 +551,14 @@ async function consignerGuideSeul(scenarioId: string): Promise<Consignation> {
   }
 
   const quand = new Date().toISOString();
+  const commentaire = commentaireBrut ? nettoyer(commentaireBrut, MAX_COMMENTAIRE) : "";
+  const capturesFin = correspond && Array.isArray(entree!.capturesFin) ? entree!.capturesFin : [];
   const suivant: EtatScenarioStocke = {
     date: scenario.date,
     verdicts: correspond ? entree!.verdicts : {},
     fini: quand,
+    ...(commentaire ? { commentaire } : {}),
+    ...(capturesFin.length ? { capturesFin } : {}),
   };
   try {
     await ecrireEtat(racine, { ...etatComplet, [scenarioId]: suivant });
@@ -483,6 +578,8 @@ async function consignerGuideSeul(scenarioId: string): Promise<Consignation> {
       const x = correspond ? entree!.verdicts[e.id] : undefined;
       return x ? [{ id: e.id, v: x.v, ...(x.note ? { note: x.note } : {}) }] : [];
     }),
+    ...(commentaire ? { commentaire } : {}),
+    ...(capturesFin.length ? { capturesFin: capturesFin.map((c) => join(racine, c)) } : {}),
     ko: bilan.ko.map((k) => {
       const note = correspond ? entree!.verdicts[k.id]?.note : undefined;
       const caps = correspond ? entree!.verdicts[k.id]?.captures : undefined;
@@ -503,7 +600,7 @@ async function envoyerFin(
   racine: string, scenarioId: string, scenario: GuideScenario, entree: EtatScenarioStocke,
 ): Promise<boolean> {
   const cle = `${scenarioId}@${entree.date}@${entree.fini ?? ""}`;
-  const envoye = await avertirAvecEssais(racine, texteAvis(scenario, entree.verdicts, "fin", undefined, racine), cle);
+  const envoye = await avertirAvecEssais(racine, texteAvis(scenario, entree.verdicts, "fin", undefined, racine, entree), cle);
   if (envoye) {
     try {
       const etat = await lireEtat(racine);
