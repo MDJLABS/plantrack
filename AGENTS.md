@@ -14,7 +14,7 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [367 commits]
+FIL ACTIF — t23 : guides de test automatiques (d100) [368 commits]
   fichiers recemment ecrits : deploiement/charge/capacite.conf, tests/scenario.sh, sortie/parts-scenario.log, .claude/hooks/pt.py, pyproject.toml, ../../../root/.claude/plans/contexte-reconstruit-par-le-cuddly-coral.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
@@ -359,6 +359,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d328 : Mariella (tel, 02/12, carte Suite apres brainstorming) : 'Etape 4, en observation (Recommande)' + 'Ne repose pas ces questions' - lot 4 du … (agent)
   d329 : v1.9.67 publiee (02/12, GitHub seul, pas de cle PyPI d127) : d328 livre - orch_parts mesure chaque minute socle/sessions/lourd/test (parts.… (agent)
   d330 : Mariella (tel, 02/12, plan approuve apres redemarrage du poste) : rien a faire, etape 4 deja livree (v1.9.67, d329) ; carte de 01h53 toujou… (agent)
+  d331 : Mariella (tel, 02/12, carte Suite apres etape 4) : 'Laisser observer (Recommande)' + 'Ne repose pas ces questions' - parts de memoire en ob… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
