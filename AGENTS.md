@@ -14,21 +14,19 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [361 commits]
+FIL ACTIF — t23 : guides de test automatiques (d100) [362 commits]
   fichiers recemment ecrits : .claude/hooks/pt.py, sortie/d326-scenario.log, pyproject.toml, ../../../root/.claude/plans/contexte-reconstruit-par-le-imperative-puzzle.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-quizzical-journal.md, tests/scenario.sh
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
   t5 : travaux sur main — reprise : retour au travail courant apres la faille
 
-BUGS NON CORRIGES (personne ne s'en est occupe) :
-  b60 (open) [t23] tests/scenario.sh : 3 echecs 'cession' de l'orchestre (l'agent part/cede/repart, l'agent est prevenu, le journal la note), vus le 02/12 ava… (agent) [1 tentatives, derniere: Course de chronometre dans le test : l'agent du test cessio…]
-
 BUGS EN ATTENTE DE TON VERDICT (corriges, ne pas les refaire) :
   b56 (to_verify) [t23] File kvm-lourd bloquee en rond : feu rouge cause par steal hebergeur/swap/navigateurs hors file, la file attend le vert et rien ne passe (2… (agent) [1 tentatives, derniere: Anti-famine (rien ne tourne + tete attend 10 min -> part ma…]
   b57 (to_verify) [t23] Script de voix promovie (sortie/voix-comparaison-suite.sh, Qwen3-TTS/Chatterbox en direct) passe hors file : le type voix ne reconnaissait … (agent) [1 tentatives, derniere: Nouveau type voix-locale 3G dans /etc/kvm-lourd/types.conf …]
   b58 (to_verify) [t23] tests/scenario.sh : 2 echecs orchestre (pause : la session sans commande gelable n'est pas choisie ; plus de pause a 0 processus geles) con… (agent) [1 tentatives, derniere: Test perime par d308 : la section 8 de scenario.sh simule l…]
   b59 (to_verify) [t23] Checker : « Recommencer depuis le début » n'efface que l'appareil ; au rechargement, la fusion avec le serveur (d314, et deja d138 avant) r… (agent) [1 tentatives, derniere: Nouvelle action serveur recommencerGuide : vide les verdict…]
+  b60 (to_verify) [t23] tests/scenario.sh : 3 echecs 'cession' de l'orchestre (l'agent part/cede/repart, l'agent est prevenu, le journal la note), vus le 02/12 ava… (agent) [1 tentatives, derniere: Course de chronometre dans le test : l'agent du test cessio…]
 
 DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d1 : Purge des transcripts : hook-precompact ne garde que les 5 derniers (MAX_ARCHIVES). Constate le 05/09 sur bcc — 1,7 Go pour 15 archives, ch… (agent)
