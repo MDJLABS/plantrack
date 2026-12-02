@@ -14,15 +14,15 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [359 commits]
-  fichiers recemment ecrits : sortie/commentaire-fin-scenario.log, ../../../tmp/claude-0/tc/tsconfig.json, sortie/carte-commentaire-fin.json, .claude/hooks/pt.py, sortie/d326-scenario.log, pyproject.toml
+FIL ACTIF — t23 : guides de test automatiques (d100) [361 commits]
+  fichiers recemment ecrits : .claude/hooks/pt.py, sortie/d326-scenario.log, pyproject.toml, ../../../root/.claude/plans/contexte-reconstruit-par-le-imperative-puzzle.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-quizzical-journal.md, tests/scenario.sh
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
   t5 : travaux sur main — reprise : retour au travail courant apres la faille
 
 BUGS NON CORRIGES (personne ne s'en est occupe) :
-  b60 (open) [t23] tests/scenario.sh : 3 echecs 'cession' de l'orchestre (l'agent part/cede/repart, l'agent est prevenu, le journal la note), vus le 02/12 ava… (agent)
+  b60 (open) [t23] tests/scenario.sh : 3 echecs 'cession' de l'orchestre (l'agent part/cede/repart, l'agent est prevenu, le journal la note), vus le 02/12 ava… (agent) [1 tentatives, derniere: Course de chronometre dans le test : l'agent du test cessio…]
 
 BUGS EN ATTENTE DE TON VERDICT (corriges, ne pas les refaire) :
   b56 (to_verify) [t23] File kvm-lourd bloquee en rond : feu rouge cause par steal hebergeur/swap/navigateurs hors file, la file attend le vert et rien ne passe (2… (agent) [1 tentatives, derniere: Anti-famine (rien ne tourne + tete attend 10 min -> part ma…]

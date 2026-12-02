@@ -3253,3 +3253,9 @@
 {"ts": "2026-12-02T00:14:52+00:00", "kind": "question", "id": "q44", "text": "Essai de la fin de guide (commentaire + captures, d325) : points s8-s10 ajoutes au guide g1 ProRent, lien renvoye le 02/12 ; verdicts attendus par le Checker"}
 {"ts": "2026-12-02T00:14:57+00:00", "kind": "commit", "sha": "851297f", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-12-02T00:15:42+00:00", "kind": "decision", "id": "d327", "text": "Mariella (tel, 02/12, carte Suite) : 'Je fais l'essai (Recommande)' + 'Ne repose pas ces questions' - essai g1 s1-s10 sur ProRent ; les 6 sites construits recoivent le Checker v1.9.66 a leur prochaine reconstruction ; veille silencieuse jusqu'a son verdict (d23)", "par": "agent"}
+{"ts": "2026-12-02T00:15:42+00:00", "kind": "commit", "sha": "4ffc02f", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-02T00:40:19+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-imperative-puzzle.md", "thread": "t23"}
+{"ts": "2026-12-02T01:10:28+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-quizzical-journal.md", "thread": "t23"}
+{"ts": "2026-12-02T01:12:44+00:00", "kind": "attempt", "id": "a87", "bug": "b60", "hypothesis": "Course de chronometre dans le test : l'agent du test cession ne dure que 4 s, les controles de cession tombent a +2/+4 s ; l'agent finit avant de ceder selon la charge. Allonger l'agent a 8 s (test seul, kvm-lourd intact).", "session": "3cd6b1c6-0131-43af-a251-6c6a53917afc", "actor": "claude-code"}
+{"ts": "2026-12-02T01:12:44+00:00", "kind": "file_touched", "text": "tests/scenario.sh", "thread": "t23"}
+{"ts": "2026-12-02T01:12:50+00:00", "kind": "commit", "sha": "18fb8da", "ctype": "test", "thread": "t23"}
