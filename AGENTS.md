@@ -14,12 +14,15 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [353 commits]
-  fichiers recemment ecrits : tests/scenario.sh, sortie/d358-scenario.log, sortie/d358-scenario-2.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-atomic-map.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-happy-yao.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-magical-milner.md
+FIL ACTIF — t23 : guides de test automatiques (d100) [358 commits]
+  fichiers recemment ecrits : sortie/commentaire-fin-scenario.log, ../../../tmp/claude-0/tc/tsconfig.json, sortie/carte-commentaire-fin.json, .claude/hooks/pt.py, sortie/d326-scenario.log, pyproject.toml
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
   t5 : travaux sur main — reprise : retour au travail courant apres la faille
+
+BUGS NON CORRIGES (personne ne s'en est occupe) :
+  b60 (open) [t23] tests/scenario.sh : 3 echecs 'cession' de l'orchestre (l'agent part/cede/repart, l'agent est prevenu, le journal la note), vus le 02/12 ava… (agent)
 
 BUGS EN ATTENTE DE TON VERDICT (corriges, ne pas les refaire) :
   b56 (to_verify) [t23] File kvm-lourd bloquee en rond : feu rouge cause par steal hebergeur/swap/navigateurs hors file, la file attend le vert et rien ne passe (2… (agent) [1 tentatives, derniere: Anti-famine (rien ne tourne + tete attend 10 min -> part ma…]
@@ -352,6 +355,8 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d322 : Mariella (tel, 01/12 23h02, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusq… (agent)
   d323 : Mariella (tel, 02/12, plan approuve apres relance auto) : rien a faire, veille silencieuse jusqu'a l'essai ProRent (d23, d322, q42) (agent)
   d324 : Mariella (tel, 02/12, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse jusqu'a l'essai … (agent)
+  d325 : Mariella (tel, 02/12, plan approuve) : Checker - la carte de fin de chaque guide demande un commentaire facultatif + jusqu'a 3 captures, pu… (agent)
+  d326 : Mariella (tel, 02/12, carte Essayer le commentaire de fin) : 'mets tous les checkers a jour' - moteur v1.9.65 pose dans tous les projets eq… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
@@ -378,7 +383,8 @@ Pieges connus :
 
 Questions en attente (reponds via !answer qN ...) :
   q42 : Essai du guide g1 (Checker reprenable + captures, d314) sur ProRent : verdicts …
+  q44 : Essai de la fin de guide (commentaire + captures, d325) : points s8-s10 ajoutes…
 
-Guide Checker : reprendre partout et joindre une captur…: 7 etapes sans verdict (s1, s2, s3, s4, s5, s6, s7)
+Guide Checker : reprendre partout et joindre une captur…: 10 etapes sans verdict (s1, s2, s3, s4, s5, s6, s7, s8, s9, s10)
 ```
 <!-- plantrack:state-end -->

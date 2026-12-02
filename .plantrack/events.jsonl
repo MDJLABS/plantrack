@@ -3229,3 +3229,25 @@
 {"ts": "2026-12-01T23:20:25+00:00", "kind": "commit", "sha": "7b18ee8", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-12-01T23:24:53+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-magical-milner.md", "thread": "t23"}
 {"ts": "2026-12-01T23:31:34+00:00", "kind": "decision", "id": "d324", "text": "Mariella (tel, 02/12, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse jusqu'a l'essai ProRent (d23, d322, q42)", "par": "agent"}
+{"ts": "2026-12-01T23:31:34+00:00", "kind": "commit", "sha": "d42cc96", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-01T23:37:15+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-elegant-blum.md", "thread": "t23"}
+{"ts": "2026-12-01T23:41:24+00:00", "kind": "decision", "id": "d325", "text": "Mariella (tel, 02/12, plan approuve) : Checker - la carte de fin de chaque guide demande un commentaire facultatif + jusqu'a 3 captures, puis bouton 'Envoyer a ma session' ; le compte rendu final attend ce clic (Fermer = envoi sans commentaire, rien ne se perd) ; ko/bloquant partent toujours tout de suite. Publie dans une nouvelle version pour tous les projets.", "par": "agent"}
+{"ts": "2026-12-01T23:44:22+00:00", "kind": "file_touched", "text": "tests/guide/commentaire-fin.test.ts", "thread": "t23"}
+{"ts": "2026-12-01T23:44:40+00:00", "kind": "file_touched", "text": "sortie/commentaire-fin-scenario.log", "thread": "t23"}
+{"ts": "2026-12-01T23:44:40+00:00", "kind": "file_touched", "text": "../../../tmp/claude-0/tc/tsconfig.json", "thread": "t23"}
+{"ts": "2026-12-01T23:55:07+00:00", "kind": "commit", "sha": "57b17de", "ctype": "feat", "thread": "t23"}
+{"ts": "2026-12-01T23:55:39+00:00", "kind": "commit", "sha": "8ad2caf", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-01T23:55:44+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
+{"ts": "2026-12-01T23:57:35+00:00", "kind": "file_touched", "text": "sortie/carte-commentaire-fin.json", "thread": "t23"}
+{"ts": "2026-12-01T23:57:40+00:00", "kind": "decision", "id": "d326", "text": "Mariella (tel, 02/12, carte Essayer le commentaire de fin) : 'mets tous les checkers a jour' - moteur v1.9.65 pose dans tous les projets equipes maintenant (y compris ProRent, d318 depasse par cette reponse).", "par": "agent"}
+{"ts": "2026-12-01T23:59:34+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-12-01T23:59:43+00:00", "kind": "commit", "sha": "dadd1f0", "ctype": "fix", "thread": "t23"}
+{"ts": "2026-12-01T23:59:53+00:00", "kind": "file_touched", "text": "sortie/d326-scenario.log", "thread": "t23"}
+{"ts": "2026-12-02T00:14:05+00:00", "kind": "bug", "id": "b60", "text": "tests/scenario.sh : 3 echecs 'cession' de l'orchestre (l'agent part/cede/repart, l'agent est prevenu, le journal la note), vus le 02/12 avant et apres d325/d326, sans lien avec le guide ; serveur en saturation pendant le test (pause 225 s) - a verifier hors charge", "thread": "t23", "severity": "normal", "par": "agent"}
+{"ts": "2026-12-02T00:14:10+00:00", "kind": "commit", "sha": "75e43c0", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-02T00:14:14+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
+{"ts": "2026-12-02T00:14:47+00:00", "kind": "step", "id": "s8", "guide": "g1", "text": "Termine le guide « Prospection par propriétaire » en répondant à tous les points qui restent", "attendu": "La carte de fin s'affiche avec « Un commentaire sur ce guide ? », une zone de texte et un bouton « Joindre une capture » ; rien n'est encore envoyé"}
+{"ts": "2026-12-02T00:14:48+00:00", "kind": "step", "id": "s9", "guide": "g1", "text": "Écris un commentaire, puis touche « Joindre une capture » et choisis une image", "attendu": "Ton texte reste dans la zone et la vignette de l'image apparaît"}
+{"ts": "2026-12-02T00:14:48+00:00", "kind": "step", "id": "s10", "guide": "g1", "text": "Touche « Envoyer à ma session »", "attendu": "La carte affiche « Envoyé à ta session » ; la session ProRent reçoit ton commentaire et ta capture"}
+{"ts": "2026-12-02T00:14:48+00:00", "kind": "guide_jeton", "id": "1d01658fb4652bee9b39301f14513356644e6c268ae1975595076cb1a1221af2", "guide": "g1", "hash": "1d01658fb4652bee9b39301f14513356644e6c268ae1975595076cb1a1221af2"}
+{"ts": "2026-12-02T00:14:52+00:00", "kind": "question", "id": "q44", "text": "Essai de la fin de guide (commentaire + captures, d325) : points s8-s10 ajoutes au guide g1 ProRent, lien renvoye le 02/12 ; verdicts attendus par le Checker"}
