@@ -3284,3 +3284,7 @@
 {"ts": "2026-12-02T07:06:58+00:00", "kind": "decision", "id": "d330", "text": "Mariella (tel, 02/12, plan approuve apres redemarrage du poste) : rien a faire, etape 4 deja livree (v1.9.67, d329) ; carte de 01h53 toujours a l'ecran, non renvoyee (b163) ; veille silencieuse (d23)", "par": "agent"}
 {"ts": "2026-12-02T07:06:59+00:00", "kind": "commit", "sha": "bba148d", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-12-02T07:07:06+00:00", "kind": "decision", "id": "d331", "text": "Mariella (tel, 02/12, carte Suite apres etape 4) : 'Laisser observer (Recommande)' + 'Ne repose pas ces questions' - parts de memoire en observation, verdict le 13/12, veille silencieuse (d23)", "par": "agent"}
+{"ts": "2026-12-02T07:07:07+00:00", "kind": "commit", "sha": "bf86691", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-02T07:07:17+00:00", "kind": "file_touched", "text": "sortie/carte-suite-0212.log", "thread": "t23"}
+{"ts": "2026-12-02T07:09:26+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-zippy-raven.md", "thread": "t23"}
+{"ts": "2026-12-02T07:11:46+00:00", "kind": "decision", "id": "d332", "text": "Mariella (tel, 02/12 07h07, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusqu'a l'essai ProRent (q42) et au verdict des parts le 13/12 (d331)", "par": "agent"}
