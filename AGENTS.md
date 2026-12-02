@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [374 commits]
-  fichiers recemment ecrits : ../../../root/.claude/plans/contexte-reconstruit-par-le-eventual-iverson.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-encapsulated-quiche.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-snappy-sketch.md, sortie/carte-veille-0212d.json, sortie/carte-veille-0212d.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-glittery-twilight.md
+FIL ACTIF — t23 : guides de test automatiques (d100) [375 commits]
+  fichiers recemment ecrits : sortie/carte-veille-0212d.json, sortie/carte-veille-0212d.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-glittery-twilight.md, sortie/carte-veille-0212e.json, sortie/carte-veille-0212e.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-iridescent-bubble.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -366,6 +366,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d335 : Mariella (tel, 02/12, plan approuve apres redemarrage du poste) : rien a faire, veille silencieuse (d23, d332) jusqu'a l'essai ProRent (q42) (agent)
   d336 : Mariella (tel, 02/12, plan approuve apres relance auto) : rien a faire, veille silencieuse (d23, d332) jusqu'a l'essai ProRent (q42) (agent)
   d337 : Mariella (tel, 02/12, plan approuve apres relance auto) : rien a faire, veille silencieuse (d23, d332) jusqu'a l'essai ProRent (q42) (agent)
+  d338 : Mariella (tel, 02/12 20h39, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusq… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
