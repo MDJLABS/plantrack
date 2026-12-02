@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [362 commits]
-  fichiers recemment ecrits : .claude/hooks/pt.py, sortie/d326-scenario.log, pyproject.toml, ../../../root/.claude/plans/contexte-reconstruit-par-le-imperative-puzzle.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-quizzical-journal.md, tests/scenario.sh
+FIL ACTIF — t23 : guides de test automatiques (d100) [366 commits]
+  fichiers recemment ecrits : ../../../root/.claude/plans/contexte-reconstruit-par-le-tender-stallman.md, deploiement/charge/capacite.conf, tests/scenario.sh, sortie/parts-scenario.log, .claude/hooks/pt.py, pyproject.toml
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -356,6 +356,8 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d325 : Mariella (tel, 02/12, plan approuve) : Checker - la carte de fin de chaque guide demande un commentaire facultatif + jusqu'a 3 captures, pu… (agent)
   d326 : Mariella (tel, 02/12, carte Essayer le commentaire de fin) : 'mets tous les checkers a jour' - moteur v1.9.65 pose dans tous les projets eq… (agent)
   d327 : Mariella (tel, 02/12, carte Suite) : 'Je fais l'essai (Recommande)' + 'Ne repose pas ces questions' - essai g1 s1-s10 sur ProRent ; les 6 s… (agent)
+  d328 : Mariella (tel, 02/12, carte Suite apres brainstorming) : 'Etape 4, en observation (Recommande)' + 'Ne repose pas ces questions' - lot 4 du … (agent)
+  d329 : v1.9.67 publiee (02/12, GitHub seul, pas de cle PyPI d127) : d328 livre - orch_parts mesure chaque minute socle/sessions/lourd/test (parts.… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…

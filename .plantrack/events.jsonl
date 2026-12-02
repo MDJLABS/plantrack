@@ -3261,3 +3261,21 @@
 {"ts": "2026-12-02T01:12:50+00:00", "kind": "commit", "sha": "18fb8da", "ctype": "test", "thread": "t23"}
 {"ts": "2026-12-02T01:16:39+00:00", "kind": "commit", "sha": "70804c5", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-12-02T01:16:48+00:00", "kind": "bug_status", "id": "b60", "status": "to_verify"}
+{"ts": "2026-12-02T01:16:48+00:00", "kind": "commit", "sha": "63b1dbe", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-02T01:16:57+00:00", "kind": "file_touched", "text": "sortie/carte-suite-b60.json", "thread": "t23"}
+{"ts": "2026-12-02T01:16:57+00:00", "kind": "file_touched", "text": "sortie/carte-suite-b60.log", "thread": "t23"}
+{"ts": "2026-12-02T01:22:28+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-tender-stallman.md", "thread": "t23"}
+{"ts": "2026-12-02T01:23:41+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-tender-stallman.md", "thread": "t23"}
+{"ts": "2026-12-02T01:24:28+00:00", "kind": "decision", "id": "d328", "text": "Mariella (tel, 02/12, carte Suite apres brainstorming) : 'Etape 4, en observation (Recommande)' + 'Ne repose pas ces questions' - lot 4 du rapport Fable : l'orchestre mesure chaque minute la memoire de 4 familles (socle, sessions, taches lourdes, sites et bases de test) et journalise les depassements theoriques des parts de la section 3.2, sans rien brider ; bilan du dimanche, verdict le 13/12", "par": "agent"}
+{"ts": "2026-12-02T01:25:16+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-12-02T01:25:17+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-12-02T01:25:21+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-12-02T01:25:26+00:00", "kind": "file_touched", "text": "deploiement/charge/capacite.conf", "thread": "t23"}
+{"ts": "2026-12-02T01:25:41+00:00", "kind": "file_touched", "text": "tests/scenario.sh", "thread": "t23"}
+{"ts": "2026-12-02T01:41:06+00:00", "kind": "file_touched", "text": "sortie/parts-scenario.log", "thread": "t23"}
+{"ts": "2026-12-02T01:51:22+00:00", "kind": "commit", "sha": "8eec65e", "ctype": "feat", "thread": "t23"}
+{"ts": "2026-12-02T01:51:39+00:00", "kind": "file_touched", "text": ".claude/hooks/pt.py", "thread": "t23"}
+{"ts": "2026-12-02T01:51:50+00:00", "kind": "commit", "sha": "c230fd4", "ctype": "fix", "thread": "t23"}
+{"ts": "2026-12-02T01:53:14+00:00", "kind": "commit", "sha": "9365422", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-02T01:53:16+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
+{"ts": "2026-12-02T01:53:21+00:00", "kind": "decision", "id": "d329", "text": "v1.9.67 publiee (02/12, GitHub seul, pas de cle PyPI d127) : d328 livre - orch_parts mesure chaque minute socle/sessions/lourd/test (parts.json 8 jours, journal 'part <nom> depassee'), interrupteur TRANCHES_OBSERVER, parts dans capacite.conf (installe dans /etc/plantrack), ligne dans le bilan du dimanche ; orchestre relance. Premier constat : sites et bases de test deja a 2,9 Go pour une part haute de 2,5 Go. Verdict le 13/12.", "par": "agent"}
