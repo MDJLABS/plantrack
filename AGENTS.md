@@ -14,7 +14,7 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [358 commits]
+FIL ACTIF — t23 : guides de test automatiques (d100) [359 commits]
   fichiers recemment ecrits : sortie/commentaire-fin-scenario.log, ../../../tmp/claude-0/tc/tsconfig.json, sortie/carte-commentaire-fin.json, .claude/hooks/pt.py, sortie/d326-scenario.log, pyproject.toml
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
@@ -357,6 +357,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d324 : Mariella (tel, 02/12, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse jusqu'a l'essai … (agent)
   d325 : Mariella (tel, 02/12, plan approuve) : Checker - la carte de fin de chaque guide demande un commentaire facultatif + jusqu'a 3 captures, pu… (agent)
   d326 : Mariella (tel, 02/12, carte Essayer le commentaire de fin) : 'mets tous les checkers a jour' - moteur v1.9.65 pose dans tous les projets eq… (agent)
+  d327 : Mariella (tel, 02/12, carte Suite) : 'Je fais l'essai (Recommande)' + 'Ne repose pas ces questions' - essai g1 s1-s10 sur ProRent ; les 6 s… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…

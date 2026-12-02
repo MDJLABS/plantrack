@@ -3251,3 +3251,5 @@
 {"ts": "2026-12-02T00:14:48+00:00", "kind": "step", "id": "s10", "guide": "g1", "text": "Touche « Envoyer à ma session »", "attendu": "La carte affiche « Envoyé à ta session » ; la session ProRent reçoit ton commentaire et ta capture"}
 {"ts": "2026-12-02T00:14:48+00:00", "kind": "guide_jeton", "id": "1d01658fb4652bee9b39301f14513356644e6c268ae1975595076cb1a1221af2", "guide": "g1", "hash": "1d01658fb4652bee9b39301f14513356644e6c268ae1975595076cb1a1221af2"}
 {"ts": "2026-12-02T00:14:52+00:00", "kind": "question", "id": "q44", "text": "Essai de la fin de guide (commentaire + captures, d325) : points s8-s10 ajoutes au guide g1 ProRent, lien renvoye le 02/12 ; verdicts attendus par le Checker"}
+{"ts": "2026-12-02T00:14:57+00:00", "kind": "commit", "sha": "851297f", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-02T00:15:42+00:00", "kind": "decision", "id": "d327", "text": "Mariella (tel, 02/12, carte Suite) : 'Je fais l'essai (Recommande)' + 'Ne repose pas ces questions' - essai g1 s1-s10 sur ProRent ; les 6 sites construits recoivent le Checker v1.9.66 a leur prochaine reconstruction ; veille silencieuse jusqu'a son verdict (d23)", "par": "agent"}
