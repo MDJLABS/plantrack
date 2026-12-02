@@ -2236,7 +2236,7 @@ check "cession : agent cede ; deja cede, voix, humain trop recent, pas la dernie
 KC="$KF/cession"; mkdir -p "$KC"
 kc() { KVM_LOURD_ETAT="$KC" KVM_LOURD_MEMINFO="$KF/meminfo" KVM_LOURD_STAT="$KF/stat" KVM_LOURD_POLL=0.2 KVM_LOURD_CESSION=1 KVM_LOURD_SANS_SYSTEMD=1 KVM_LOURD_BULLE=0 PLANTRACK_ORCHESTRE="$TMP/absent" timeout 40 python3 "$KV" run "$@"; }
 feu_k vert
-( kc --qui=agent --type=gradle --projet=x -- sh -c "echo agent >> $KC/trace; exec sleep 4" >/dev/null 2>"$KC/agent.err"; echo "agent:$?" >> "$KC/trace" ) &
+( kc --qui=agent --type=gradle --projet=x -- sh -c "echo agent >> $KC/trace; exec sleep 8" >/dev/null 2>"$KC/agent.err"; echo "agent:$?" >> "$KC/trace" ) &
 AG=$!; sleep 1.5
 kc --qui=humain --type=gradle --projet=x -- sh -c "echo humain >> $KC/trace" >/dev/null 2>&1
 wait $AG
