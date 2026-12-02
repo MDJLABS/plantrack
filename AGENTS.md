@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [369 commits]
-  fichiers recemment ecrits : sortie/parts-scenario.log, .claude/hooks/pt.py, pyproject.toml, ../../../root/.claude/plans/contexte-reconstruit-par-le-cuddly-coral.md, sortie/carte-suite-0212.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-zippy-raven.md
+FIL ACTIF — t23 : guides de test automatiques (d100) [370 commits]
+  fichiers recemment ecrits : pyproject.toml, ../../../root/.claude/plans/contexte-reconstruit-par-le-cuddly-coral.md, sortie/carte-suite-0212.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-zippy-raven.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-magical-whisper.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-resilient-owl.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -361,6 +361,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d330 : Mariella (tel, 02/12, plan approuve apres redemarrage du poste) : rien a faire, etape 4 deja livree (v1.9.67, d329) ; carte de 01h53 toujou… (agent)
   d331 : Mariella (tel, 02/12, carte Suite apres etape 4) : 'Laisser observer (Recommande)' + 'Ne repose pas ces questions' - parts de memoire en ob… (agent)
   d332 : Mariella (tel, 02/12 07h07, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusq… (agent)
+  d333 : Mariella (tel, 02/12, plan approuve apres redemarrage du poste) : rien a faire, veille silencieuse (d23, d332) jusqu'a l'essai ProRent (q42… (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
