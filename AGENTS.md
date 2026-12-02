@@ -14,8 +14,8 @@
 <!-- genere par plantrack a chaque commit — ne pas editer a la main -->
 ```
 
-FIL ACTIF — t23 : guides de test automatiques (d100) [371 commits]
-  fichiers recemment ecrits : ../../../root/.claude/plans/contexte-reconstruit-par-le-zippy-raven.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-magical-whisper.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-resilient-owl.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-luminous-nest.md, sortie/carte-veille-0212b.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-idempotent-iverson.md
+FIL ACTIF — t23 : guides de test automatiques (d100) [372 commits]
+  fichiers recemment ecrits : sortie/carte-veille-0212b.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-idempotent-iverson.md, sortie/carte-veille-0212c.json, sortie/carte-veille-0212c.log, ../../../root/.claude/plans/contexte-reconstruit-par-le-eventual-iverson.md, ../../../root/.claude/plans/contexte-reconstruit-par-le-encapsulated-quiche.md
 
 FILS EN PAUSE (ne pas y toucher sans reprise explicite) :
   t2 : verdict humain en session (!verify / !reject) — reprise : tri des bugs livre et propage (plantrack/bcc/miamboost) ; reste a faire valider b8 par Mariella
@@ -363,6 +363,7 @@ DECISIONS ACTEES (ne jamais revenir dessus ni reimplementer) :
   d332 : Mariella (tel, 02/12 07h07, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusq… (agent)
   d333 : Mariella (tel, 02/12, plan approuve apres redemarrage du poste) : rien a faire, veille silencieuse (d23, d332) jusqu'a l'essai ProRent (q42… (agent)
   d334 : Mariella (tel, 02/12, plan approuve apres relance auto) : rien a faire, veille silencieuse (d23, d332) jusqu'a l'essai ProRent (q42) (agent)
+  d335 : Mariella (tel, 02/12, plan approuve apres redemarrage du poste) : rien a faire, veille silencieuse (d23, d332) jusqu'a l'essai ProRent (q42) (agent)
 
 Pieges connus :
   pg9 : Une porte humaine sans aucune question posee ne s'ouvre PAS : 'phase next' exig…
