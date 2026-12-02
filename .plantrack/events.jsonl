@@ -3279,3 +3279,6 @@
 {"ts": "2026-12-02T01:53:14+00:00", "kind": "commit", "sha": "9365422", "ctype": "chore", "thread": "t23"}
 {"ts": "2026-12-02T01:53:16+00:00", "kind": "file_touched", "text": "pyproject.toml", "thread": "t23"}
 {"ts": "2026-12-02T01:53:21+00:00", "kind": "decision", "id": "d329", "text": "v1.9.67 publiee (02/12, GitHub seul, pas de cle PyPI d127) : d328 livre - orch_parts mesure chaque minute socle/sessions/lourd/test (parts.json 8 jours, journal 'part <nom> depassee'), interrupteur TRANCHES_OBSERVER, parts dans capacite.conf (installe dans /etc/plantrack), ligne dans le bilan du dimanche ; orchestre relance. Premier constat : sites et bases de test deja a 2,9 Go pour une part haute de 2,5 Go. Verdict le 13/12.", "par": "agent"}
+{"ts": "2026-12-02T01:53:21+00:00", "kind": "commit", "sha": "4466ccb", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-02T04:34:18+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-cuddly-coral.md", "thread": "t23"}
+{"ts": "2026-12-02T07:06:58+00:00", "kind": "decision", "id": "d330", "text": "Mariella (tel, 02/12, plan approuve apres redemarrage du poste) : rien a faire, etape 4 deja livree (v1.9.67, d329) ; carte de 01h53 toujours a l'ecran, non renvoyee (b163) ; veille silencieuse (d23)", "par": "agent"}
