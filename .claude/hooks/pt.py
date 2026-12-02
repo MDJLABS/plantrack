@@ -2374,10 +2374,18 @@ def orch_instantane(etat, maintenant, sessions, force=False):
 # Chaque minute, la memoire de chaque famille est comparee a sa part (haut / max, section 3.2) ;
 # un depassement est journalise, jamais bride. Interrupteur : TRANCHES_OBSERVER=0.
 ORCH_RACINE_CG = os.environ.get("PLANTRACK_CGROUP_RACINE") or os.path.dirname(ORCH_CGROUP.rstrip("/"))
+def orch_part_go(nom, defaut):
+    """Part en Go lue dans capacite.conf ; la virgule francaise est acceptee, repli sur defaut."""
+    try:
+        return float((os.environ.get(nom) or str(defaut)).replace(",", "."))
+    except ValueError:
+        return float(defaut)
+
+
 ORCH_PARTS = (("socle", None, None),
-              ("sessions", os.environ.get("TRANCHE_SESSIONS_HAUT") or 6, os.environ.get("TRANCHE_SESSIONS_MAX") or 7),
-              ("lourd", os.environ.get("TRANCHE_LOURD_HAUT") or 4, os.environ.get("TRANCHE_LOURD_MAX") or 4.5),
-              ("test", os.environ.get("TRANCHE_TEST_HAUT") or 2.5, os.environ.get("TRANCHE_TEST_MAX") or 3))
+              ("sessions", orch_part_go("TRANCHE_SESSIONS_HAUT", 6), orch_part_go("TRANCHE_SESSIONS_MAX", 7)),
+              ("lourd", orch_part_go("TRANCHE_LOURD_HAUT", 4), orch_part_go("TRANCHE_LOURD_MAX", 4.5)),
+              ("test", orch_part_go("TRANCHE_TEST_HAUT", 2.5), orch_part_go("TRANCHE_TEST_MAX", 3)))
 ORCH_PARTS_NOMS = {"socle": "le socle", "sessions": "les sessions", "lourd": "les taches lourdes",
                    "test": "les sites et bases de test"}
 
