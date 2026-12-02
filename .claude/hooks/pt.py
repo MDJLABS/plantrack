@@ -2370,6 +2370,124 @@ def orch_instantane(etat, maintenant, sessions, force=False):
     return True
 
 
+# Lot 4 du rapport Fable (d328) : parts de memoire par famille, en OBSERVATION seulement.
+# Chaque minute, la memoire de chaque famille est comparee a sa part (haut / max, section 3.2) ;
+# un depassement est journalise, jamais bride. Interrupteur : TRANCHES_OBSERVER=0.
+ORCH_RACINE_CG = os.environ.get("PLANTRACK_CGROUP_RACINE") or os.path.dirname(ORCH_CGROUP.rstrip("/"))
+ORCH_PARTS = (("socle", None, None),
+              ("sessions", os.environ.get("TRANCHE_SESSIONS_HAUT") or 6, os.environ.get("TRANCHE_SESSIONS_MAX") or 7),
+              ("lourd", os.environ.get("TRANCHE_LOURD_HAUT") or 4, os.environ.get("TRANCHE_LOURD_MAX") or 4.5),
+              ("test", os.environ.get("TRANCHE_TEST_HAUT") or 2.5, os.environ.get("TRANCHE_TEST_MAX") or 3))
+ORCH_PARTS_NOMS = {"socle": "le socle", "sessions": "les sessions", "lourd": "les taches lourdes",
+                   "test": "les sites et bases de test"}
+
+
+def orch_go(octets):
+    return f"{octets / 2**30:.1f}".replace(".", ",") + " Go"
+
+
+def orch_parts_mesure():
+    """Memoire (octets) de chaque famille : sessions = bcc.slice/bcc-sessions.slice,
+    lourd = lourd.slice, test = conteneurs docker + services *-dev de system.slice,
+    socle = le reste de system.slice. Une famille illisible est absente."""
+    def lire(*chemin):
+        try:
+            with open(os.path.join(ORCH_RACINE_CG, *chemin, "memory.current")) as fh:
+                return int(fh.read().strip())
+        except (OSError, ValueError):
+            return None
+    parts = {}
+    v = lire("bcc.slice", "bcc-sessions.slice")
+    if v is not None:
+        parts["sessions"] = v
+    v = lire("lourd.slice")
+    if v is not None:
+        parts["lourd"] = v
+    systeme = lire("system.slice")
+    if systeme is not None:
+        try:
+            unites = os.listdir(os.path.join(ORCH_RACINE_CG, "system.slice"))
+        except OSError:
+            unites = []
+        test = sum(lire("system.slice", u) or 0 for u in unites
+                   if (u.startswith("docker-") and u.endswith(".scope")) or u.endswith("-dev.service"))
+        parts["test"] = test
+        parts["socle"] = max(0, systeme - test)
+    return parts
+
+
+def orch_parts(etat, maintenant, parts=None):
+    """Une fois par minute : pic du jour de chaque famille (parts.json, 8 jours) et une ligne de
+    journal a chaque passage au-dessus de la part haute ou max. Ne bride rien."""
+    if (os.environ.get("TRANCHES_OBSERVER") or "1") == "0":
+        return False
+    if maintenant - etat.get("parts_ts", 0) < ORCH_INSTANTANE:
+        return False
+    etat["parts_ts"] = maintenant
+    parts = orch_parts_mesure() if parts is None else parts
+    chemin = os.path.join(ORCH_DIR, "parts.json")
+    pics = orch_lire(chemin, {})
+    if not isinstance(pics, dict):
+        pics = {}
+    jour = datetime.fromtimestamp(maintenant).strftime("%Y-%m-%d")
+    du_jour = pics.setdefault(jour, {})
+    niveaux = etat.setdefault("parts_niveau", {})
+    for nom, haut, mx in ORCH_PARTS:
+        if nom not in parts:
+            continue
+        v = parts[nom]
+        du_jour[nom] = max(v, du_jour.get(nom, 0))
+        if haut is None:
+            continue
+        haut, mx = float(haut) * 2**30, float(mx) * 2**30
+        niveau = "max" if v >= mx else "haut" if v >= haut else ""
+        avant = niveaux.get(nom, "")
+        if niveau and niveau != avant and (avant == "" or niveau == "max"):
+            part = orch_go(mx if niveau == "max" else haut)
+            orch_journal(f"part {nom} depassee ({niveau}) : {orch_go(v)} pour une part de {part}, "
+                         "observation seulement, rien n'est bride")
+        niveaux[nom] = niveau
+    limite = (datetime.fromtimestamp(maintenant) - timedelta(days=8)).strftime("%Y-%m-%d")
+    orch_ecrire(chemin, {j: p for j, p in pics.items() if j >= limite})
+    return True
+
+
+def orch_parts_bilan(jours):
+    """Ligne du bilan : depassements et pic de chaque famille sur la periode. None sans mesure."""
+    pics = orch_lire(os.path.join(ORCH_DIR, "parts.json"), {})
+    if not isinstance(pics, dict) or not pics:
+        return None
+    depuis = (datetime.now() - timedelta(days=jours))
+    jour_min = depuis.strftime("%Y-%m-%d")
+    pic = {}
+    for j, p in pics.items():
+        if j >= jour_min and isinstance(p, dict):
+            for nom, v in p.items():
+                pic[nom] = max(v, pic.get(nom, 0))
+    if not pic:
+        return None
+    fois = {}
+    try:
+        with open(os.path.join(ORCH_DIR, "journal.log"), encoding="utf-8") as f:
+            iso = depuis.isoformat(timespec="seconds")
+            for l in f:
+                if l[:19] >= iso and l[20:].startswith("part "):
+                    nom = l[25:].split(" ", 1)[0]
+                    fois[nom] = fois.get(nom, 0) + 1
+    except OSError:
+        pass
+    morceaux = []
+    for nom, haut, mx in ORCH_PARTS:
+        if nom not in pic:
+            continue
+        m = f"{ORCH_PARTS_NOMS[nom]} au plus haut {orch_go(pic[nom])}"
+        if haut is not None:
+            m += f" (part {orch_go(float(haut) * 2**30)}, " + (
+                f"depassee {fois[nom]} fois)" if fois.get(nom) else "jamais depassee)")
+        morceaux.append(m)
+    return "• Parts de memoire (observation, rien n'est bride) : " + " ; ".join(morceaux) + "."
+
+
 def orch_hausses(etat):
     """Les 3 plus fortes hausses de memoire sur la fenetre : [[nom, octets], ...]."""
     inst = etat.get("instantanes") or []
@@ -2469,7 +2587,8 @@ def orch_tour(etat, maintenant):
     sessions = orch_sessions(maintenant, enfants, rss, etat)
     for etape, args in ((orch_ramasser_reveils, (etat,)), (orch_apprendre, (etat, maintenant, m)),
                         (orch_demandes, (etat, maintenant, m, feu)),
-                        (orch_episode, (etat, maintenant, feu, m, sessions))):
+                        (orch_episode, (etat, maintenant, feu, m, sessions)),
+                        (orch_parts, (etat, maintenant))):
         try:   # fail-open : aucune de ces etapes ne doit coûter le reste du tour
             etape(*args)
         except Exception as e:
@@ -2623,6 +2742,9 @@ def orch_bilan(jours):
         texte += f"\n• {n} surcharge(s) {quand}, cause la plus frequente : {top} ; reglage : {reglage}."
     else:
         texte += f"\n• Aucune surcharge {quand} ; reglage : {reglage}."
+    parts = orch_parts_bilan(jours)
+    if parts:
+        texte += "\n" + parts
     return texte
 
 

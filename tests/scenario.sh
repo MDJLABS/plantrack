@@ -1999,6 +1999,19 @@ O orchestre --tour
 check "orchestre : pic d'une session finie appris" '"projet": "psa"' "$(cat "$OD/historique.jsonl" 2>/dev/null)"
 out=$(PLANTRACK_ORCHESTRE="$OD" python3 -c 'import importlib.util as u,sys; sp=u.spec_from_file_location("pt",sys.argv[1]); m=u.module_from_spec(sp); sys.argv=["pt"]; sp.loader.exec_module(m); print(m.orch_bilan(7))' "$PT")
 check "orchestre : le bilan du dimanche compte les pauses" "mise(s) en pause" "$out"
+
+# Parts de memoire en observation (lot 4, d328) : un depassement se journalise, rien n'est bride
+CGP="$TO/cgp"; ODP="$TO/etatp"; mkdir -p "$CGP/bcc.slice/bcc-sessions.slice" "$CGP/lourd.slice" "$CGP/system.slice/docker-abc.scope" "$CGP/system.slice/x-dev.service" "$ODP"
+echo $((8*2**30)) > "$CGP/bcc.slice/bcc-sessions.slice/memory.current"; echo 100 > "$CGP/lourd.slice/memory.current"
+echo $((5*2**30)) > "$CGP/system.slice/memory.current"; echo $((2**30)) > "$CGP/system.slice/docker-abc.scope/memory.current"; echo $((2**30)) > "$CGP/system.slice/x-dev.service/memory.current"
+parts() { PLANTRACK_ORCHESTRE="$ODP" PLANTRACK_CGROUP_RACINE="$CGP" TRANCHES_OBSERVER="${1:-1}" python3 -c 'import importlib.util as u,sys,time; sp=u.spec_from_file_location("pt",sys.argv[1]); m=u.module_from_spec(sp); sys.argv=["pt"]; sp.loader.exec_module(m); e={}; print(m.orch_parts(e,time.time()), m.orch_parts_mesure()); print(m.orch_bilan(7))' "$PT"; }
+out=$(parts 0)
+check_not "parts : interrupteur a 0, rien de mesure" "Parts de memoire" "$out"
+out=$(parts)
+check "parts : socle = system.slice moins les sites de test" "'socle': 3221225472" "$out"
+check "parts : le depassement des sessions est journalise" "part sessions depassee (max)" "$(cat "$ODP/journal.log" 2>/dev/null)"
+check_not "parts : une famille sous sa part ne l'est pas" "part lourd" "$(cat "$ODP/journal.log" 2>/dev/null)"
+check "parts : le bilan du dimanche les affiche" "les sessions au plus haut 8,0 Go (part 6,0 Go, depassee 1 fois)" "$out"
 pkill -CONT -f "sleep 300; true # shell-snapshots" 2>/dev/null; pkill -f "sleep 300; true # shell-snapshots" 2>/dev/null
 
 # Portier, demandes de reveil, menage d'urgence, apprentissage (d237, panne du 12/11 22h)
