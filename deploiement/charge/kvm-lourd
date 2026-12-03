@@ -268,6 +268,18 @@ def estimer(type_: TypeLourd, projet: str, historique: list[dict]) -> int:
     return max(int(1.2 * statistics.median(pics)), PLANCHER_APPRIS)
 
 
+def courte(type_nom: str, projet: str, historique: list[dict], seuil: float) -> bool:
+    """Caisse rapide : au moins 3 passages connus et duree mediane <= seuil (s).
+    seuil <= 0 = desactivee."""
+    if seuil <= 0:
+        return False
+    durees = [h["duree"] for h in historique
+              if h.get("type") == type_nom and h.get("projet") == projet
+              and isinstance(h.get("duree"), (int, float)) and not isinstance(h.get("duree"), bool)
+              and h["duree"] >= 0][-10:]
+    return len(durees) >= 3 and statistics.median(durees) <= seuil
+
+
 def atypique(pic: int, type_nom: str, projet: str, historique: list[dict]) -> bool:
     """Pic a plus de 1,5 x la mediane habituelle : a signaler pour en comprendre la cause."""
     pics = pics_connus(type_nom, projet, historique)
@@ -440,11 +452,13 @@ def doit_ceder(moi: Entree, entrees: list[Entree], maintenant: float, delai: flo
 
 
 def peut_partir(moi: Entree, entrees: list[Entree], dispo: int,
-                budget_total: int, croissance: int) -> bool:
+                budget_total: int, croissance: int, courte: bool = False) -> bool:
     """moi peut-elle demarrer maintenant ?
 
     dispo      : MemAvailable - reserve
     croissance : ce que les taches en cours vont encore allouer
+    courte     : caisse rapide, moi est une tache courte : une tache devant qui ne
+                 rentre pas maintenant (ou geante) ne la bloque plus
     """
     en_cours = [e for e in entrees if e.etat == "en_cours" and e.id != moi.id]
     attente = sorted((e for e in entrees if e.etat == "attente" and e.id != moi.id
@@ -458,6 +472,8 @@ def peut_partir(moi: Entree, entrees: list[Entree], dispo: int,
     if moi.estimation > marge:
         return False
     for e in devant:
+        if courte and (e.estimation > budget_total or e.estimation > marge):
+            continue        # caisse rapide : celle-la ne peut pas partir, on la double
         if PRIORITE[e.qui] < PRIORITE[moi.qui]:
             return False    # plus prioritaire : jamais doublee
         if e.estimation > budget_total:
@@ -494,6 +510,9 @@ class Config:
     # d358 : delai d'attente d'une tache humaine avant qu'une tache agent relancable
     # lui cede la place (0 = jamais), et les types qu'on peut relancer sans rien perdre
     cession: float = 15
+    # caisse rapide : duree mediane (s) sous laquelle une tache double une tache bloquee
+    # qui ne rentre pas en memoire (0 = jamais)
+    courte: float = 120
     relancables: frozenset = frozenset({"gradle", "build", "next-build", "tests", "lint",
                                         "docker-build"})
 
@@ -516,6 +535,7 @@ class Config:
             parallele=max(1, int(env.get("KVM_LOURD_PARALLELE", "1"))),
             famine=float(env.get("KVM_LOURD_FAMINE", "600")),
             cession=float(env.get("KVM_LOURD_CESSION", "15")),
+            courte=float(env.get("KVM_LOURD_COURTE", "120")),
             relancables=(frozenset(x.strip() for x in env["KVM_LOURD_RELANCABLES"].split(",")
                                    if x.strip())
                          if "KVM_LOURD_RELANCABLES" in env else cls.relancables),
@@ -677,7 +697,9 @@ def run(cfg: Config, qui: str, type_nom: str | None, projet: str,
                  TypeLourd(type_nom, AUTRE.depart, AUTRE.inclusion, None))
     else:
         t = classe(shlex.join(commande), types) or AUTRE
-    estimation = estimer(t, projet, lire_historique(cfg.etat / "historique.jsonl"))
+    historique = lire_historique(cfg.etat / "historique.jsonl")
+    estimation = estimer(t, projet, historique)
+    est_courte = courte(t.nom, projet, historique, cfg.courte)
     moi = Entree(id=f"{time.time_ns()}-{os.getpid()}", pid=os.getpid(),
                  debut_pid=debut_processus(os.getpid()) or 0, qui=qui, type=t.nom,
                  projet=projet, estimation=estimation, inscrit_le=time.time(),
@@ -698,7 +720,7 @@ def run(cfg: Config, qui: str, type_nom: str | None, projet: str,
         while True:
             if file is not None:
                 try:
-                    code = attendre(cfg, file, moi, attente_max, recus)
+                    code = attendre(cfg, file, moi, attente_max, recus, est_courte)
                     if code is not None:
                         return code
                 except Exception as err:   # noqa: BLE001
@@ -731,7 +753,7 @@ def run(cfg: Config, qui: str, type_nom: str | None, projet: str,
 
 
 def attendre(cfg: Config, file: File, moi: Entree, attente_max: float,
-             recus: list[int]) -> int | None:
+             recus: list[int], courte: bool = False) -> int | None:
     """None quand moi est admise ; sinon le code de sortie (abandon, signal)."""
     debut = time.monotonic()
     prochain_affichage = debut
@@ -755,7 +777,13 @@ def attendre(cfg: Config, file: File, moi: Entree, attente_max: float,
             famine = (cfg.famine > 0 and time.monotonic() - debut >= cfg.famine
                       and not any(e.etat == "en_cours" for e in entrees if e.id != moi.id))
             retenue = not famine and (not cpu_ok or retenu_par_orchestre(moi))
-            if place and not retenue and peut_partir(moi, entrees, dispo, cfg.budget, croissance):
+            admise = place and not retenue and peut_partir(moi, entrees, dispo, cfg.budget, croissance)
+            if not admise and courte and place and not retenue \
+                    and peut_partir(moi, entrees, dispo, cfg.budget, croissance, courte=True):
+                admise = True
+                avertir("tache courte : elle passe devant une tache qui ne rentre pas en memoire")
+                journaliser(cfg, f"caisse-rapide {moi.projet}/{moi.type} : passe devant une tache qui ne rentre pas")
+            if admise:
                 if famine and (not cpu_ok or retenu_par_orchestre(moi)):
                     avertir(f"rien ne tourne depuis {int(time.monotonic() - debut)} s : "
                             "elle passe malgre le feu")

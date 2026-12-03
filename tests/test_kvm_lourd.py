@@ -58,5 +58,51 @@ class TestEstimer(unittest.TestCase):
         self.assertEqual(kl.estimer(self.T, "p", hist("tests", "p", pics)), int(1.2 * 690 * MO))
 
 
+class TestCourte(unittest.TestCase):
+    def test_deux_mesures_false(self):
+        self.assertFalse(kl.courte("tests", "p", hist("tests", "p", durees=[10, 20]), 120))
+
+    def test_trois_mesures_mediane_courte(self):
+        self.assertTrue(kl.courte("tests", "p", hist("tests", "p", durees=[10, 50, 400]), 120))
+
+    def test_mediane_longue(self):
+        self.assertFalse(kl.courte("tests", "p", hist("tests", "p", durees=[100, 300, 400]), 120))
+
+    def test_seuil_nul(self):
+        self.assertFalse(kl.courte("tests", "p", hist("tests", "p", durees=[1, 1, 1]), 0))
+
+    def test_autre_projet_ignore(self):
+        self.assertFalse(kl.courte("tests", "p", hist("tests", "q", durees=[1, 1, 1]), 120))
+
+
+class TestPeutPartirCourte(unittest.TestCase):
+    def cas(self, dispo):
+        devant = entree("a", "humain", int(3.9 * GO), 1)
+        moi = entree("b", "agent", int(0.5 * GO), 2)
+        return moi, [devant, moi], dispo
+
+    def test_sans_courte_bloquee(self):
+        moi, es, d = self.cas(int(2.9 * GO))
+        self.assertFalse(kl.peut_partir(moi, es, d, 6 * GO, 0))
+
+    def test_avec_courte_passe_devant(self):
+        moi, es, d = self.cas(int(2.9 * GO))
+        self.assertTrue(kl.peut_partir(moi, es, d, 6 * GO, 0, courte=True))
+
+    def test_devant_rentre_bloque_meme_avec_courte(self):
+        moi, es, d = self.cas(5 * GO)
+        self.assertFalse(kl.peut_partir(moi, es, d, 6 * GO, 0, courte=True))
+
+    def test_moi_trop_grosse(self):
+        moi, es, d = self.cas(int(0.3 * GO))
+        self.assertFalse(kl.peut_partir(moi, es, d, 6 * GO, 0, courte=True))
+
+    def test_devant_geante_ne_bloque_plus(self):
+        devant = entree("a", "humain", 8 * GO, 1)
+        moi = entree("b", "agent", int(0.5 * GO), 2)
+        self.assertFalse(kl.peut_partir(moi, [devant, moi], 3 * GO, 6 * GO, 0))
+        self.assertTrue(kl.peut_partir(moi, [devant, moi], 3 * GO, 6 * GO, 0, courte=True))
+
+
 if __name__ == "__main__":
     unittest.main()
