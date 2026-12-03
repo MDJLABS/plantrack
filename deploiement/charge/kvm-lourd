@@ -737,6 +737,10 @@ def run(cfg: Config, qui: str, type_nom: str | None, projet: str,
     historique = lire_historique(cfg.etat / "historique.jsonl")
     estimation = estimer(t, projet, historique)
     est_courte = courte(t.nom, projet, historique, cfg.courte)
+    # le plafond du groupe ne suit pas l'estimation apprise : un pic rare (bcc navigateur
+    # 1,1 Go pour une mediane de 0,4 Go) serait tue par MemoryMax. Il garde le depart du
+    # type et le plus gros pic connu.
+    plafond = max(estimation, t.depart, max(pics_connus(t.nom, projet, historique), default=0))
     moi = Entree(id=f"{time.time_ns()}-{os.getpid()}", pid=os.getpid(),
                  debut_pid=debut_processus(os.getpid()) or 0, qui=qui, type=t.nom,
                  projet=projet, estimation=estimation, inscrit_le=time.time(),
@@ -764,7 +768,7 @@ def run(cfg: Config, qui: str, type_nom: str | None, projet: str,
                     avertir(f"file indisponible ({err!r}) : la commande passe sans attendre")
                     journaliser(cfg, f"file indisponible : {err!r}")
                     file = None
-            code = executer(cfg, moi, commande, recus, file)
+            code = executer(cfg, moi, commande, recus, file, plafond)
             if code != CEDE:
                 return code
             # d358 : place cedee a une tache humaine ; meme rang, relance a son tour
@@ -874,12 +878,13 @@ CEDE = -1000   # code interne : la tache a cede sa place a une tache humaine (d3
 
 
 def executer(cfg: Config, moi: Entree, commande: list[str], recus: list[int],
-             file: File | None = None) -> int:
+             file: File | None = None, plafond: int = 0) -> int:
     scope = f"lourd-{moi.id}"
+    plafond = max(plafond, moi.estimation)
     if cfg.systemd:
         argv = ["systemd-run", "--scope", "--quiet", "--collect", f"--slice={cfg.slice}",
-                f"--unit={scope}", "-p", f"MemoryHigh={int(moi.estimation * 1.3)}",
-                "-p", f"MemoryMax={int(moi.estimation * 1.8)}",
+                f"--unit={scope}", "-p", f"MemoryHigh={int(plafond * 1.3)}",
+                "-p", f"MemoryMax={int(plafond * 1.8)}",
                 *(["-p", "OOMPolicy=stop"] if moi.type == "navigateur" else []),
                 "--", *commande]
     else:
@@ -965,7 +970,7 @@ def executer(cfg: Config, moi: Entree, commande: list[str], recus: list[int],
               f"au bout de {temps} pour libérer la file. Commande : {moi.commande[:120]}")
     if atypique(pic, moi.type, moi.projet, lire_historique(cfg.etat / "historique.jsonl")):
         avertir(f"pic hors norme : {lisible(pic)} pour {moi.type} dans {moi.projet}, plus de "
-                f"1,5 x l'habituel — commande : {moi.commande[:120]}")
+                f"1,5 x l'habituel, commande : {moi.commande[:120]}")
     enregistrer(cfg.etat / "historique.jsonl", {
         "date": time.strftime("%Y-%m-%d %H:%M:%S"), "projet": moi.projet, "type": moi.type,
         "qui": moi.qui, "pic": pic, "duree": round(time.monotonic() - debut, 1), "code": code})
