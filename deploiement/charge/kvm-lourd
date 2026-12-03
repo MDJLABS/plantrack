@@ -556,6 +556,29 @@ def memoire_totale(meminfo: Path) -> int:
     return 0
 
 
+def swap_libre(meminfo: Path) -> int:
+    for ligne in meminfo.read_text().splitlines():
+        if ligne.startswith("SwapFree:"):
+            return int(ligne.split()[1]) * 1024
+    return 0
+
+
+def dispo_famine(cfg: "Config") -> int:
+    """Marge memoire d'une tete de file qui attend alors que rien ne tourne : la RAM
+    disponible moins la part toujours laissee libre (pas la reserve fixe), plus la moitie
+    du swap libre."""
+    return (memoire_dispo(cfg.meminfo) - int(memoire_totale(cfg.meminfo) * cfg.libre / 100)
+            + swap_libre(cfg.meminfo) // 2)
+
+
+def decision_famine(famine: bool, place: bool, moi: Entree, entrees: list[Entree],
+                    dispo_f: int, budget: int, courte: bool = False) -> bool:
+    """Famine memoire : rien ne tourne, moi attend depuis longtemps. Elle part avec la marge
+    famine si peut_partir (qui garde l'ordre de priorite) y consent. Rien ne tourne :
+    croissance = 0."""
+    return bool(famine and place and peut_partir(moi, entrees, dispo_f, budget, 0, courte))
+
+
 def reserve_effective(cfg: Config) -> int:
     """RAM jamais donnee a une tache lourde : la reserve, et au moins cfg.libre %
     de la RAM totale (28/10, Mariella : toujours 5 % libres pour les taches en cours)."""
@@ -783,6 +806,12 @@ def attendre(cfg: Config, file: File, moi: Entree, attente_max: float,
                 admise = True
                 avertir("tache courte : elle passe devant une tache qui ne rentre pas en memoire")
                 journaliser(cfg, f"caisse-rapide {moi.projet}/{moi.type} : passe devant une tache qui ne rentre pas")
+            if not admise and decision_famine(famine, place, moi, entrees, dispo_famine(cfg),
+                                              cfg.budget, courte):
+                admise = True
+                avertir(f"rien ne tourne depuis {int(time.monotonic() - debut)} s : "
+                        "elle part seule, marge juste")
+                journaliser(cfg, f"famine-memoire {moi.projet}/{moi.type} : part seule, marge juste")
             if admise:
                 if famine and (not cpu_ok or retenu_par_orchestre(moi)):
                     avertir(f"rien ne tourne depuis {int(time.monotonic() - debut)} s : "

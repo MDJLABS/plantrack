@@ -3,6 +3,7 @@ import importlib.machinery
 import importlib.util
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -102,6 +103,43 @@ class TestPeutPartirCourte(unittest.TestCase):
         moi = entree("b", "agent", int(0.5 * GO), 2)
         self.assertFalse(kl.peut_partir(moi, [devant, moi], 3 * GO, 6 * GO, 0))
         self.assertTrue(kl.peut_partir(moi, [devant, moi], 3 * GO, 6 * GO, 0, courte=True))
+
+
+class TestFamineMemoire(unittest.TestCase):
+    def cfg(self, swap_kb=2.5 * 1024 * 1024):
+        mi = meminfo(16 * 1024 * 1024, int(4.2 * 1024 * 1024), int(swap_kb) if swap_kb is not None else None)
+        return types.SimpleNamespace(meminfo=mi, libre=5.0)
+
+    def test_swap_libre(self):
+        self.assertEqual(kl.swap_libre(self.cfg().meminfo), int(2.5 * 1024 * 1024) * 1024)
+
+    def test_swap_libre_absent(self):
+        self.assertEqual(kl.swap_libre(self.cfg(swap_kb=None).meminfo), 0)
+
+    def test_dispo_famine(self):
+        attendu = 4.2 * GO - 0.8 * GO + 1.25 * GO
+        self.assertAlmostEqual(kl.dispo_famine(self.cfg()), attendu, delta=4096)
+
+    def test_tete_admise_avec_la_marge_famine(self):
+        tete = entree("a", "agent", int(3.9 * GO), 1)
+        es = [tete]
+        self.assertFalse(kl.peut_partir(tete, es, int(2.7 * GO), 6 * GO, 0))
+        self.assertTrue(kl.decision_famine(True, True, tete, es, kl.dispo_famine(self.cfg()), 6 * GO))
+
+    def test_refusee_avec_2_7_go(self):
+        tete = entree("a", "agent", int(3.9 * GO), 1)
+        self.assertFalse(kl.decision_famine(True, True, tete, [tete], int(2.7 * GO), 6 * GO))
+
+    def test_pas_de_famine_pas_de_decision(self):
+        tete = entree("a", "agent", int(3.9 * GO), 1)
+        self.assertFalse(kl.decision_famine(False, True, tete, [tete], 5 * GO, 6 * GO))
+        self.assertFalse(kl.decision_famine(True, False, tete, [tete], 5 * GO, 6 * GO))
+
+    def test_priorite_respectee(self):
+        devant = entree("a", "humain", int(3.9 * GO), 1)
+        moi = entree("b", "agent", int(3.9 * GO), 2)
+        self.assertFalse(kl.decision_famine(True, True, moi, [devant, moi], int(4.65 * GO), 6 * GO))
+
 
 
 if __name__ == "__main__":
