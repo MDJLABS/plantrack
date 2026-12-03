@@ -251,16 +251,21 @@ def pics_connus(type_nom: str, projet: str, historique: list[dict]) -> list[int]
             and isinstance(h.get("pic"), int) and h["pic"] > 0][-10:]
 
 
+PLANCHER_APPRIS = 256 * 1024 * 1024   # plancher d'une estimation fondee sur des mesures
+
+
 def estimer(type_: TypeLourd, projet: str, historique: list[dict]) -> int:
-    """1,2 x la mediane des 10 derniers pics, jamais sous le depart.
+    """1,2 x la mediane des 10 derniers pics ; le depart tant que moins de 3 pics connus.
 
     La mediane, pas le max (pg17) : un seul run hors norme ne bloque plus la file
-    pour toutes les commandes du meme type. Le depart reste le plancher.
+    pour toutes les commandes du meme type. Mesure du 03/12/2026 : navigateur/tests/build
+    comptes 1,5 Go pour des pics medians de 190 a 690 Mo gelaient la file ; une fois la
+    mesure connue le depart ne s'applique plus, seul PLANCHER_APPRIS fait plancher.
     """
     pics = pics_connus(type_.nom, projet, historique)
     if len(pics) < 3:
         return type_.depart
-    return max(int(1.2 * statistics.median(pics)), type_.depart)
+    return max(int(1.2 * statistics.median(pics)), PLANCHER_APPRIS)
 
 
 def atypique(pic: int, type_nom: str, projet: str, historique: list[dict]) -> bool:
