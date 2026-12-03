@@ -475,7 +475,7 @@ def peut_partir(moi: Entree, entrees: list[Entree], dispo: int,
         if courte and (e.estimation > budget_total or e.estimation > marge):
             continue        # caisse rapide : celle-la ne peut pas partir, on la double
         if PRIORITE[e.qui] < PRIORITE[moi.qui]:
-            return False    # plus prioritaire : jamais doublee
+            return False    # plus prioritaire : jamais doublee (sauf par la caisse rapide ci-dessus)
         if e.estimation > budget_total:
             return False    # geante en tete : on ne la double pas, sinon elle attend toujours
         if e.estimation <= marge:
@@ -853,8 +853,9 @@ def attendre(cfg: Config, file: File, moi: Entree, attente_max: float,
             except (OSError, RuntimeError, ValueError):
                 marge = 0
             minutes = int((maintenant - debut) // 60)
-            bulle(f"File d'attente figée : {moi.projet} ({moi.type}) attend depuis {minutes} min, "
-                  f"il lui faut {lisible(moi.estimation)} et il n'y a que {lisible(max(0, marge))} de libre.")
+            cause = (f"il lui faut {lisible(moi.estimation)} et il n'y a que {lisible(max(0, marge))} de libre."
+                     if moi.estimation > marge else "elle ne trouve pas sa place alors que rien ne tourne.")
+            bulle(f"File d'attente figée : {moi.projet} ({moi.type}) attend depuis {minutes} min, {cause}")
             journaliser(cfg, f"figee {moi.projet}/{moi.type} : attend depuis {minutes} min, "
                              f"il faut {lisible(moi.estimation)}, libre {lisible(max(0, marge))}")
         if maintenant - debut >= attente_max:
