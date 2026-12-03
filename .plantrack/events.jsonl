@@ -3320,3 +3320,8 @@
 {"ts": "2026-12-02T22:24:02+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-snoopy-swan.md", "thread": "t23"}
 {"ts": "2026-12-02T23:54:59+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-synthetic-gosling.md", "thread": "t23"}
 {"ts": "2026-12-03T00:15:20+00:00", "kind": "decision", "id": "d339", "text": "Mariella (tel, 03/12, plan approuve apres redemarrage du poste) : rien a faire, veille silencieuse (d23, d338) jusqu'a l'essai ProRent (q42)", "par": "agent"}
+{"ts": "2026-12-03T00:15:21+00:00", "kind": "commit", "sha": "fef0581", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-03T00:15:35+00:00", "kind": "file_touched", "text": "sortie/carte-veille-0312.json", "thread": "t23"}
+{"ts": "2026-12-03T00:15:35+00:00", "kind": "file_touched", "text": "sortie/carte-veille-0312.log", "thread": "t23"}
+{"ts": "2026-12-03T00:16:12+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-majestic-toast.md", "thread": "t23"}
+{"ts": "2026-12-03T00:17:50+00:00", "kind": "decision", "id": "d340", "text": "Mariella (tel, 03/12 00h15, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23, d338) jusqu'a l'essai ProRent (q42)", "par": "agent"}
