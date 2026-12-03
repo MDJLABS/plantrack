@@ -142,5 +142,34 @@ class TestFamineMemoire(unittest.TestCase):
 
 
 
+class TestFileFigee(unittest.TestCase):
+    def test_conditions_reunies(self):
+        self.assertTrue(kl.file_figee(True, 1, 700, 600, False))
+
+    def test_rien_ne_tourne_faux(self):
+        self.assertFalse(kl.file_figee(False, 1, 700, 600, False))
+
+    def test_pas_la_premiere(self):
+        self.assertFalse(kl.file_figee(True, 2, 700, 600, False))
+
+    def test_pas_assez_attendu(self):
+        self.assertFalse(kl.file_figee(True, 1, 599, 600, False))
+
+    def test_famine_desactivee(self):
+        self.assertFalse(kl.file_figee(True, 1, 9999, 0, False))
+
+    def test_deja_signalee(self):
+        self.assertFalse(kl.file_figee(True, 1, 700, 600, True))
+
+    def test_rang(self):
+        a, b, c = entree("a", "agent", 1, 1), entree("b", "humain", 1, 5), entree("c", "agent", 1, 2)
+        self.assertEqual(kl.rang_attente(b, [a, b, c]), 1)
+        self.assertEqual(kl.rang_attente(a, [a, b, c]), 2)
+
+    def test_rang_ignore_les_en_cours(self):
+        a, b = entree("a", "agent", 1, 1, "en_cours"), entree("b", "agent", 1, 2)
+        self.assertEqual(kl.rang_attente(b, [a, b]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -579,6 +579,20 @@ def decision_famine(famine: bool, place: bool, moi: Entree, entrees: list[Entree
     return bool(famine and place and peut_partir(moi, entrees, dispo_f, budget, 0, courte))
 
 
+def rang_attente(moi: Entree, entrees: list[Entree]) -> int:
+    """Rang de moi (1 = tete) parmi les attentes non gelees, selon ordre."""
+    attente = sorted((e for e in entrees if e.etat == "attente" and not gelee(e)), key=ordre)
+    return next((i for i, e in enumerate(attente, 1) if e.id == moi.id), len(attente) + 1)
+
+
+def file_figee(rien_ne_tourne: bool, rang: int, attente_s: float, seuil: float,
+               deja_signalee: bool) -> bool:
+    """File figee : rien ne tourne, moi est la premiere, attend depuis au moins seuil s
+    (seuil > 0) et n'a toujours pas pu partir. A signaler une seule fois."""
+    return (not deja_signalee and rien_ne_tourne and rang == 1
+            and seuil > 0 and attente_s >= seuil)
+
+
 def reserve_effective(cfg: Config) -> int:
     """RAM jamais donnee a une tache lourde : la reserve, et au moins cfg.libre %
     de la RAM totale (28/10, Mariella : toujours 5 % libres pour les taches en cours)."""
@@ -781,6 +795,7 @@ def attendre(cfg: Config, file: File, moi: Entree, attente_max: float,
     debut = time.monotonic()
     prochain_affichage = debut
     cpu_avant = cpu_compteurs(cfg.stat)
+    figee_signalee = False
     time.sleep(min(cfg.poll, 1.0))    # il faut un intervalle pour mesurer le processeur
     while True:
         if recus:
@@ -825,6 +840,19 @@ def attendre(cfg: Config, file: File, moi: Entree, attente_max: float,
                 file.ecrire(moi)
                 return None
         maintenant = time.monotonic()
+        rien_ne_tourne = not any(e.etat == "en_cours" for e in entrees if e.id != moi.id)
+        if file_figee(rien_ne_tourne, rang_attente(moi, entrees), maintenant - debut,
+                      cfg.famine, figee_signalee):
+            figee_signalee = True
+            try:
+                marge = dispo_famine(cfg)
+            except (OSError, RuntimeError, ValueError):
+                marge = 0
+            minutes = int((maintenant - debut) // 60)
+            bulle(f"File d'attente figée : {moi.projet} ({moi.type}) attend depuis {minutes} min, "
+                  f"il lui faut {lisible(moi.estimation)} et il n'y a que {lisible(max(0, marge))} de libre.")
+            journaliser(cfg, f"figee {moi.projet}/{moi.type} : attend depuis {minutes} min, "
+                             f"il faut {lisible(moi.estimation)}, libre {lisible(max(0, marge))}")
         if maintenant - debut >= attente_max:
             avertir(f"abandon apres {int(maintenant - debut)} s d'attente "
                     f"(il fallait {lisible(moi.estimation)}) : relance plus tard")
