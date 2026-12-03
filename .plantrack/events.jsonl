@@ -3316,3 +3316,7 @@
 {"ts": "2026-12-02T20:39:33+00:00", "kind": "file_touched", "text": "sortie/carte-veille-0212e.log", "thread": "t23"}
 {"ts": "2026-12-02T20:41:27+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-iridescent-bubble.md", "thread": "t23"}
 {"ts": "2026-12-02T20:47:17+00:00", "kind": "decision", "id": "d338", "text": "Mariella (tel, 02/12 20h39, carte Veille) : 'Rester en veille (Recommande)' + 'Ne repose pas ces questions' - veille silencieuse (d23) jusqu'a l'essai ProRent (q42)", "par": "agent"}
+{"ts": "2026-12-02T20:47:18+00:00", "kind": "commit", "sha": "7476c18", "ctype": "chore", "thread": "t23"}
+{"ts": "2026-12-02T22:24:02+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-snoopy-swan.md", "thread": "t23"}
+{"ts": "2026-12-02T23:54:59+00:00", "kind": "file_touched", "text": "../../../root/.claude/plans/contexte-reconstruit-par-le-synthetic-gosling.md", "thread": "t23"}
+{"ts": "2026-12-03T00:15:20+00:00", "kind": "decision", "id": "d339", "text": "Mariella (tel, 03/12, plan approuve apres redemarrage du poste) : rien a faire, veille silencieuse (d23, d338) jusqu'a l'essai ProRent (q42)", "par": "agent"}
