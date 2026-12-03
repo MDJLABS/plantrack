@@ -977,6 +977,29 @@ out=$(CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" guide g1 2>&1)
 check "plantrack guide <id> affiche le verdict negatif" "✗ s1" "$out"
 check "et le verdict positif" "✓ s2" "$out"
 
+# guide-retirer : un guide remplace sort des listes SANS verdict, rien n'est efface
+for i in 2 3 4 5 6 7 8; do
+  CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" guide "guide numero $i" >/dev/null 2>&1
+  CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" step g$i "geste $i" >/dev/null 2>&1
+done
+out=$(printf '{"source":"startup"}' | CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" hook-context 2>&1)
+check "bloc : les 6 guides en attente les plus recents" "guide numero 8" "$out"
+check_not "bloc : le plus ancien en attente cede la place" "guide numero 2:" "$out"
+out=$(CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" guide-retirer g2 -m "remplace" 2>&1); rc=$?
+check_exit "guide-retirer sans --de refuse" 1 "$rc"
+out=$(CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" guide-retirer g8 --de "telephone : oui" 2>&1); rc=$?
+check_exit "guide-retirer sans motif refuse" 1 "$rc"
+out=$(CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" guide-retirer g8 -m "repris dans g9" --de "telephone : oui" 2>&1)
+check "guide-retirer avec motif et --de passe" "g8 retire (canal : telephone" "$out"
+out=$(CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" guide-retirer g8 -m "encore" --de "telephone : oui" 2>&1); rc=$?
+check_exit "guide-retirer deux fois refuse" 1 "$rc"
+out=$(printf '{"source":"startup"}' | CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" hook-context 2>&1)
+check_not "bloc : le guide retire n'apparait plus" "guide numero 8" "$out"
+check "bloc : un guide plus ancien remonte a sa place" "guide numero 2:" "$out"
+out=$(CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" guide g8 2>&1)
+check "le guide retire reste consultable avec son motif" "retire le" "$out"
+check "le guide retire garde son etape sans verdict" "· s" "$out"
+
 out=$(printf '{"prompt":"!testcheck off"}' | CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" hook-prompt 2>&1)
 check "!testcheck off desactive l'option" "testcheck desactive" "$out"
 out=$(CLAUDE_PROJECT_DIR="$TMP17" python3 "$PT" guide g1 2>&1)

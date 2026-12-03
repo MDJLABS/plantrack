@@ -298,6 +298,10 @@ def project():
                                      "canal": None, "ts": ev["ts"]}
             if (g := st["guides"].get(ev.get("guide"))):
                 g["steps"].append(ev["id"])
+        elif k == "guide_retire":
+            # retrait sans verdict (guide remplace) : rien n'est efface, il sort seulement des listes
+            if (g := st["guides"].get(ev.get("id"))):
+                g["retire"] = {"motif": ev.get("text", ""), "canal": ev.get("canal"), "ts": ev["ts"]}
         elif k == "check":
             if (s := st["steps"].get(ev["id"])):
                 s["verdict"], s["motif"], s["canal"] = ev.get("verdict"), ev.get("text"), ev.get("canal")
@@ -605,9 +609,11 @@ def context_block(st, header=True, rules=True, full=True):
             f"(`plantrack reunion voir {der['id']}`).")
 
     if st.get("testcheck"):
-        for g in list(st["guides"].values())[:6]:
-            if (pend := [s for s in g["steps"] if st["steps"][s]["verdict"] is None]):
-                sec(f"\nGuide {trunc(g['title'], 50)}: {len(pend)} etapes sans verdict ({', '.join(pend)})")
+        # les 6 guides en attente les plus RECENTS : les vieux ne doivent pas cacher les neufs
+        attente = [(g, pend) for g in st["guides"].values() if not g.get("retire")
+                   and (pend := [s for s in g["steps"] if st["steps"][s]["verdict"] is None])]
+        for g, pend in attente[-6:]:
+            sec(f"\nGuide {trunc(g['title'], 50)}: {len(pend)} etapes sans verdict ({', '.join(pend)})")
 
     if st["inbox"]:
         sec(f"\nINBOX NON CLASSEE : {len(st['inbox'])} element(s), voir `plantrack inbox`.")
@@ -1176,6 +1182,7 @@ CLI humaine : plantrack status | bugs | inbox | verify <id> | reject <id> -m ...
               plantrack piege <texte> | piege-clos <id> <motif> | question <texte>   utilisables par l'agent
               plantrack answer <question_id> <texte>   toi seule, hors session
               plantrack testcheck on|off | guide <titre>|<id> | step <id> <texte> | check <id> ok|ko [-m motif]
+              plantrack guide-retirer <id> -m <motif> --de "<canal> : <reponse>"   retire un guide remplace, sans verdict (rien n'est efface)
               plantrack guide-lien <id> --url <page> [--poste <base>] [--scenario <id>]   lien de guide web a jeton unique (b24/d100) — poste seulement ; agent : node <bcc>/hook/guide-lien.ts (b25)
               plantrack checker [installer|aide|verifier [id]|corrige <scenario> <point>|etat]   guides de test (un fichier .json par guide)
               plantrack guide-resultat   recoit sur stdin le verdict d'un guide web (jeton), appele par la route bcc
@@ -4699,7 +4706,8 @@ def bilan_ligne(st, jours=7):
                  for b in st["bugs"].values()), ("bug réglé", "bugs réglés"))]
     avis = [(sum(b["status"] == "to_verify" for b in st["bugs"].values()), ("bug à vérifier", "bugs à vérifier")),
             (sum(q_ouverte(q) for q in st["questions"].values()), ("question", "questions")),
-            (sum(s["verdict"] is None for s in st["steps"].values()), ("point de test", "points de test"))]
+            (sum(s["verdict"] is None and not st["guides"].get(s.get("guide"), {}).get("retire")
+                 for s in st["steps"].values()), ("point de test", "points de test"))]
     dire = lambda l: ", ".join(f"{n} {m[n > 1]}" for n, m in l if n)
     a, b = dire(fait), dire(avis)
     # sans minuteur central (d51), un depot jamais rouvert peut etre en panne sans que
@@ -5614,6 +5622,8 @@ def cli(argv):
         if args and re.match(r"^g[0-9]+$", args[0]) and args[0] in st["guides"]:
             g = st["guides"][args[0]]
             print(f"{g['id']}  {trunc(g['title'], 80)}")
+            if (r := g.get("retire")):
+                print(f"  retire le {r['ts'][:10]} : {trunc(r['motif'], 80)} (canal : {trunc(r.get('canal') or '', 60)})")
             for sid in g["steps"]:
                 s = st["steps"][sid]
                 mark = "✓" if s["verdict"] == "ok" else "✗" if s["verdict"] == "ko" else "·"
@@ -5624,6 +5634,16 @@ def cli(argv):
                     print(f"        motif : {trunc(s['motif'], 80)}")
         else:
             print(cmd_guide(" ".join(args), st))
+    elif cmd == "guide-retirer":
+        # retirer un guide remplace SANS verdict : poser « bon » partout ferait croire
+        # qu'il a ete teste. Decision humaine, donc --de obligatoire meme hors agent.
+        de, args = arg_de(args)
+        if not de or len(args) < 2 or args[0] not in st["guides"]:
+            sys.exit("usage : plantrack guide-retirer <guide_id> -m \"<motif>\" --de \"<canal> : <reponse>\"")
+        if st["guides"][args[0]].get("retire"):
+            sys.exit(f"{args[0]} est deja retire.")
+        append("guide_retire", id=args[0], text=arg_motif(args, 1), canal=de)
+        print(f"{args[0]} retire (canal : {trunc(de, 60)}).")
     elif cmd == "step":
         print(cmd_step(" ".join(args), st))
     elif cmd == "check":
